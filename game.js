@@ -1179,8 +1179,8 @@
     const stageH = boardStage.clientHeight;
     if (stageW <= 0 || stageH <= 0) return;
 
-    const maxCellW = Math.floor((stageW - 14) / COLS);
-    const maxCellH = Math.floor((stageH - 14) / VISIBLE_ROWS);
+    const maxCellW = Math.floor((stageW - 18) / COLS);
+    const maxCellH = Math.floor((stageH - 18) / VISIBLE_ROWS);
     cellSize = Math.max(12, Math.min(36, Math.min(maxCellW, maxCellH)));
 
     const boardW = COLS * cellSize;
@@ -1766,11 +1766,15 @@
   }
 
   const appShell = document.querySelector('.app-shell');
-  if (typeof ResizeObserver !== 'undefined' && appShell) {
+  if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(scheduleResize);
-    ro.observe(appShell);
+    if (appShell) ro.observe(appShell);
+    if (boardStage) ro.observe(boardStage);
   }
   window.addEventListener('resize', scheduleResize);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleResize);
+  }
 
   // Initialize
   updateSoundIcon();

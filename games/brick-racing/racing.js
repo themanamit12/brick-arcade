@@ -663,10 +663,15 @@
   }
 
   const appShell = document.querySelector('.app-shell');
-  if (typeof ResizeObserver !== 'undefined' && appShell) {
-    new ResizeObserver(scheduleResize).observe(appShell);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(scheduleResize);
+    if (appShell) ro.observe(appShell);
+    if (boardStage) ro.observe(boardStage);
   }
   window.addEventListener('resize', scheduleResize);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleResize);
+  }
 
   updateStatsUI(false);
   updateOverlay();
