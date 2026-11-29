@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared/arcade.css?v=2" />
-  <link rel="stylesheet" href="hub.css?v=2" />
+  <link rel="stylesheet" href="hub.css?v=3" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -53,9 +53,11 @@
         </button>
 
         <button id="btn-account" class="cloud-pill-btn" type="button" aria-label="Cloud Sync and Sign In" title="Cloud Sync & Login">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-          </svg>
+          <span id="btn-account-avatar-slot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+            </svg>
+          </span>
           <span id="btn-account-label">SIGN IN</span>
         </button>
 
@@ -303,8 +305,13 @@
 
       <div id="cloud-profile-view" class="hidden">
         <div class="cloud-profile-box">
-          <div class="cloud-profile-name" id="profile-name">Player</div>
-          <div class="cloud-profile-email" id="profile-email">you@example.com</div>
+          <div class="cloud-profile-row">
+            <div id="profile-avatar-slot"></div>
+            <div class="cloud-profile-meta">
+              <div class="cloud-profile-name" id="profile-name">Player</div>
+              <div class="cloud-profile-email" id="profile-email">you@example.com</div>
+            </div>
+          </div>
         </div>
         <div id="profile-feedback" class="auth-msg success hidden" style="margin-top:10px;"></div>
         <button id="btn-sync-now" class="primary-btn" type="button" style="margin-top:12px;">SYNC SCORES NOW</button>
@@ -337,8 +344,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="audio.js?v=2"></script>
   <script src="shared/cloud-config.js?v=2"></script>
-  <script src="shared/cloud.js"></script>
+  <script src="shared/cloud.js?v=3"></script>
   <script src="shared/arcade.js?v=2"></script>
-  <script src="hub.js?v=2"></script>
+  <script src="hub.js?v=3"></script>
 </body>
 </html>

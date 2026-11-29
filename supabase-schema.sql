@@ -13,10 +13,14 @@ create table if not exists public.arcade_scores (
     )
   ),
   player_name text not null default 'Player' check (char_length(player_name) between 1 and 32),
+  avatar_url text check (avatar_url is null or char_length(avatar_url) <= 500),
   best_score integer not null default 0 check (best_score >= 0),
   updated_at timestamptz not null default now(),
   primary key (user_id, game_id)
 );
+
+alter table public.arcade_scores
+  add column if not exists avatar_url text;
 
 create index if not exists idx_arcade_scores_game_score
   on public.arcade_scores (game_id, best_score desc);
@@ -59,6 +63,7 @@ with (security_invoker = true) as
 select
   user_id,
   max(player_name) as player_name,
+  max(avatar_url) as avatar_url,
   sum(best_score)::bigint as total_score,
   max(updated_at) as updated_at
 from public.arcade_scores

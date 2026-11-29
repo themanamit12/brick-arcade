@@ -31,6 +31,7 @@
 
   // Cloud Account & Leaderboard Modals
   const btnAccount = document.getElementById('btn-account');
+  const btnAccountAvatarSlot = document.getElementById('btn-account-avatar-slot');
   const btnAccountLabel = document.getElementById('btn-account-label');
   const btnLeaderboard = document.getElementById('btn-leaderboard');
 
@@ -47,6 +48,7 @@
   const authFeedback = document.getElementById('auth-feedback');
   const btnAuthSubmit = document.getElementById('btn-auth-submit');
   const btnGoogleAuth = document.getElementById('btn-google-auth');
+  const profileAvatarSlot = document.getElementById('profile-avatar-slot');
   const profileNameEl = document.getElementById('profile-name');
   const profileEmailEl = document.getElementById('profile-email');
   const profileFeedback = document.getElementById('profile-feedback');
@@ -73,13 +75,46 @@
     el.classList.remove('hidden');
   }
 
+  function createAvatarEl(name, avatarUrl, sizeClass = '') {
+    const cls = sizeClass ? ` ${sizeClass}` : '';
+    const makeFallback = () => {
+      const span = document.createElement('span');
+      span.className = `avatar-fallback${cls}`;
+      span.textContent = (String(name || 'P').trim()[0] || 'P').toUpperCase();
+      return span;
+    };
+
+    if (!avatarUrl) return makeFallback();
+
+    const img = document.createElement('img');
+    img.className = `avatar-circle${cls}`;
+    img.src = avatarUrl;
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      if (img.parentNode) img.replaceWith(makeFallback());
+    }, { once: true });
+    return img;
+  }
+
   function updateCloudUI() {
     const configured = cloud && cloud.isConfigured();
     const user = cloud ? cloud.getUser() : null;
 
     if (btnAccount && btnAccountLabel) {
       btnAccount.classList.toggle('is-signed-in', Boolean(user));
-      btnAccountLabel.textContent = user ? cloud.getPlayerName(user).toUpperCase() : 'SIGN IN';
+      const pName = user ? cloud.getPlayerName(user) : '';
+      const pAvatar = user ? cloud.getPlayerAvatar(user) : null;
+      btnAccountLabel.textContent = user ? pName.toUpperCase() : 'SIGN IN';
+
+      if (btnAccountAvatarSlot) {
+        btnAccountAvatarSlot.innerHTML = '';
+        if (user) {
+          btnAccountAvatarSlot.appendChild(createAvatarEl(pName, pAvatar, 'sm'));
+        } else {
+          btnAccountAvatarSlot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>';
+        }
+      }
     }
 
     if (!cloudModal || cloudModal.classList.contains('hidden')) return;
@@ -89,8 +124,14 @@
     cloudProfileView.classList.toggle('hidden', !configured || !user);
 
     if (user) {
-      profileNameEl.textContent = cloud.getPlayerName(user);
+      const pName = cloud.getPlayerName(user);
+      const pAvatar = cloud.getPlayerAvatar(user);
+      profileNameEl.textContent = pName;
       profileEmailEl.textContent = user.email || '';
+      if (profileAvatarSlot) {
+        profileAvatarSlot.innerHTML = '';
+        profileAvatarSlot.appendChild(createAvatarEl(pName, pAvatar, 'lg'));
+      }
     }
   }
 
@@ -224,10 +265,11 @@
         const rank = document.createElement('span');
         rank.className = 'lb-rank' + (i < 3 ? ` top-${i + 1}` : '');
         rank.textContent = `#${i + 1}`;
+        const avatar = createAvatarEl(row.name, row.avatarUrl);
         const name = document.createElement('span');
         name.className = 'lb-name';
         name.textContent = row.name;
-        left.append(rank, name);
+        left.append(rank, avatar, name);
 
         const sc = document.createElement('span');
         sc.className = 'lb-score';

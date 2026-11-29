@@ -678,6 +678,72 @@ html, body.hub-page {
   color: #fbbf24;
 }
 
+.avatar-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.avatar-circle.sm {
+  width: 22px;
+  height: 22px;
+}
+
+.avatar-circle.lg {
+  width: 44px;
+  height: 44px;
+}
+
+.avatar-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #f8fafc;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(168, 85, 247, 0.35));
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.avatar-fallback.sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.6rem;
+}
+
+.avatar-fallback.lg {
+  width: 44px;
+  height: 44px;
+  font-size: 1rem;
+}
+
+.cloud-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cloud-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cloud-profile-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 600px) {
   .cloud-pill-btn {
     height: 34px;

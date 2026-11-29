@@ -34,6 +34,18 @@
     return cleaned || fallback;
   }
 
+  function sanitizeAvatarUrl(raw) {
+    const str = String(raw || '').trim();
+    if (!str || str.length > 500) return null;
+    try {
+      const parsed = new URL(str);
+      if (parsed.protocol === 'https:') return parsed.href;
+    } catch (_) {
+      // Invalid URL
+    }
+    return null;
+  }
+
   function getPlayerName(user = currentUser) {
     if (!user) return 'Guest';
     const meta = user.user_metadata || {};
@@ -42,6 +54,12 @@
     if (meta.name) return sanitizeName(meta.name);
     if (user.email) return sanitizeName(user.email.split('@')[0]);
     return 'Player';
+  }
+
+  function getPlayerAvatar(user = currentUser) {
+    if (!user) return null;
+    const meta = user.user_metadata || {};
+    return sanitizeAvatarUrl(meta.avatar_url || meta.picture);
   }
 
   function readLocalBest(key) {
@@ -117,35 +135,46 @@
     try {
       const { data, error } = await client
         .from('arcade_scores')
-        .select('game_id, best_score')
+        .select('game_id, best_score, player_name, avatar_url')
         .eq('user_id', currentUser.id);
 
       if (error) throw error;
 
       const cloudMap = Object.create(null);
+      const cloudMetaMap = Object.create(null);
       for (const row of data || []) {
         cloudMap[row.game_id] = Number(row.best_score) || 0;
+        cloudMetaMap[row.game_id] = {
+          name: row.player_name,
+          avatar: row.avatar_url || null
+        };
         cloudCache[row.game_id] = cloudMap[row.game_id];
       }
 
       const upserts = [];
       const playerName = getPlayerName(currentUser);
+      const avatarUrl = getPlayerAvatar(currentUser);
       const nowIso = new Date().toISOString();
 
       for (const key of GAME_KEYS) {
         const localVal = readLocalBest(key);
         const cloudVal = cloudMap[key] || 0;
         const merged = Math.max(localVal, cloudVal);
+        const prevMeta = cloudMetaMap[key];
+        const profileUpdated = Boolean(
+          prevMeta && (prevMeta.name !== playerName || (avatarUrl && prevMeta.avatar !== avatarUrl))
+        );
 
         if (merged > localVal) {
           writeLocalBest(key, merged);
         }
-        if (merged > cloudVal && merged > 0) {
+        if ((merged > cloudVal && merged > 0) || (merged > 0 && profileUpdated)) {
           cloudCache[key] = merged;
           upserts.push({
             user_id: currentUser.id,
             game_id: key,
             player_name: playerName,
+            avatar_url: avatarUrl,
             best_score: merged,
             updated_at: nowIso
           });
@@ -190,6 +219,7 @@
           user_id: currentUser.id,
           game_id: gameKey,
           player_name: getPlayerName(currentUser),
+          avatar_url: getPlayerAvatar(currentUser),
           best_score: bestToPush,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id,game_id' });
@@ -251,7 +281,7 @@
     if (scope === 'total') {
       const { data, error } = await client
         .from('arcade_total_leaderboard')
-        .select('user_id, player_name, total_score')
+        .select('user_id, player_name, avatar_url, total_score')
         .limit(15);
       if (error) throw error;
       return {
@@ -259,6 +289,7 @@
         rows: (data || []).map((r) => ({
           userId: r.user_id,
           name: r.player_name || 'Player',
+          avatarUrl: sanitizeAvatarUrl(r.avatar_url),
           score: Number(r.total_score) || 0
         }))
       };
@@ -266,7 +297,7 @@
 
     const { data, error } = await client
       .from('arcade_scores')
-      .select('user_id, player_name, best_score')
+      .select('user_id, player_name, avatar_url, best_score')
       .eq('game_id', scope)
       .order('best_score', { ascending: false })
       .limit(15);
@@ -276,6 +307,7 @@
       rows: (data || []).map((r) => ({
         userId: r.user_id,
         name: r.player_name || 'Player',
+        avatarUrl: sanitizeAvatarUrl(r.avatar_url),
         score: Number(r.best_score) || 0
       }))
     };
@@ -287,6 +319,7 @@
     init,
     getUser: () => currentUser,
     getPlayerName,
+    getPlayerAvatar,
     syncAllScores,
     pushBest,
     signInWithPassword,
