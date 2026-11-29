@@ -6,6 +6,10 @@
 
   initSoundControls(() => window.soundFX.rotate());
 
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  }
+
   const tiles = Array.from(document.querySelectorAll('.game-tile'));
   const totalScoreEl = document.getElementById('hub-total-score');
 
