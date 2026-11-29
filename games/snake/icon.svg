@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#112224" />
+      <stop offset="100%" stop-color="#070a12" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="snakeBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="100%" stop-color="#16a34a" />
+    </linearGradient>
+    <linearGradient id="snakeHead" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bbf7d0" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+    <linearGradient id="apple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fda4af" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="url(#borderGrad)" stroke-width="2.5" />
+  <!-- Snake body bricks -->
+  <rect x="11" y="38" width="11" height="11" rx="2.5" fill="url(#snakeBody)" stroke="#86efac" stroke-width="0.9" />
+  <rect x="24" y="38" width="11" height="11" rx="2.5" fill="url(#snakeBody)" stroke="#86efac" stroke-width="0.9" />
+  <rect x="24" y="25" width="11" height="11" rx="2.5" fill="url(#snakeBody)" stroke="#86efac" stroke-width="0.9" />
+  <rect x="24" y="12" width="11" height="11" rx="2.5" fill="url(#snakeBody)" stroke="#86efac" stroke-width="0.9" />
+  <!-- Snake head -->
+  <rect x="37" y="12" width="11" height="11" rx="3" fill="url(#snakeHead)" stroke="#dcfce7" stroke-width="1" />
+  <circle cx="44.5" cy="15.5" r="1.4" fill="#052e16" />
+  <circle cx="44.5" cy="19.5" r="1.4" fill="#052e16" />
+  <!-- Apple brick -->
+  <rect x="41" y="38" width="11" height="11" rx="3" fill="url(#apple)" stroke="#fecdd3" stroke-width="1" />
+</svg>

@@ -274,6 +274,70 @@ class SoundFX {
       });
     });
   }
+
+  /* Shared Arcade SFX for Snake, Brick Breaker, Brick Racing, Space Shooter */
+  eat(isBonus = false) {
+    if (isBonus) {
+      [659.25, 880, 1174.66].forEach((n, idx) => {
+        this.playTone({ freq: n, duration: 0.11, type: 'triangle', gain: 0.28, delay: idx * 0.045 });
+      });
+    } else {
+      this.playTone({ freq: 540, endFreq: 760, duration: 0.085, type: 'triangle', gain: 0.26 });
+    }
+  }
+
+  turn() {
+    this.playTone({ freq: 380, endFreq: 420, duration: 0.035, type: 'triangle', gain: 0.14 });
+  }
+
+  paddleHit() {
+    this.playTone({ freq: 420, endFreq: 580, duration: 0.075, type: 'triangle', gain: 0.28 });
+  }
+
+  wallBounce() {
+    this.playTone({ freq: 300, endFreq: 240, duration: 0.055, type: 'triangle', gain: 0.2 });
+  }
+
+  brickBreak(combo = 1) {
+    const mult = Math.min(1.8, 1 + (combo - 1) * 0.08);
+    this.playTone({ freq: 480 * mult, endFreq: 720 * mult, duration: 0.09, type: 'triangle', gain: 0.28 });
+  }
+
+  brickHit() {
+    this.playTone({ freq: 240, endFreq: 190, duration: 0.06, type: 'square', gain: 0.18 });
+  }
+
+  powerup() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+      this.playTone({ freq: n, duration: 0.1, type: 'triangle', gain: 0.26, delay: idx * 0.04 });
+    });
+  }
+
+  shoot() {
+    this.playTone({ freq: 880, endFreq: 280, duration: 0.075, type: 'square', gain: 0.15 });
+  }
+
+  enemyHit() {
+    this.playTone({ freq: 320, endFreq: 140, duration: 0.07, type: 'sawtooth', gain: 0.18 });
+  }
+
+  explode() {
+    this.playTone({ freq: 180, endFreq: 55, duration: 0.22, type: 'sawtooth', gain: 0.28 });
+    this.playTone({ freq: 340, endFreq: 90, duration: 0.14, type: 'square', gain: 0.16, delay: 0.02 });
+  }
+
+  crash() {
+    this.playTone({ freq: 160, endFreq: 48, duration: 0.32, type: 'sawtooth', gain: 0.32 });
+    this.playTone({ freq: 280, endFreq: 75, duration: 0.2, type: 'square', gain: 0.2, delay: 0.03 });
+  }
+
+  overtake() {
+    this.playTone({ freq: 460, endFreq: 620, duration: 0.06, type: 'triangle', gain: 0.18 });
+  }
+
+  boost() {
+    this.playTone({ freq: 260, endFreq: 520, duration: 0.12, type: 'sawtooth', gain: 0.14 });
+  }
 }
 
 window.soundFX = new SoundFX();

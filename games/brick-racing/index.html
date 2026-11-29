@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BRICK RACING // Brick Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../shared/arcade.css" />
+  <style>
+    :root {
+      --accent: #fb7185;
+      --glow-1-color: #e11d48;
+      --glow-2-color: #f59e0b;
+      --frame-grad-1: rgba(244, 63, 94, 0.3);
+      --frame-grad-2: rgba(245, 158, 11, 0.22);
+      --frame-shadow: rgba(244, 63, 94, 0.16);
+      --frame-flash: rgba(251, 113, 133, 0.65);
+      --btn-grad-1: #fb7185;
+      --btn-grad-2: #f59e0b;
+      --btn-shadow: rgba(244, 63, 94, 0.35);
+      --btn-shadow-hover: rgba(244, 63, 94, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <a class="back-hub-btn" href="../../index.html" aria-label="Back to Arcade Hub" title="Back to Arcade Hub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>BACK</span>
+        </a>
+        <div class="brand">
+          <img class="brand-logo" src="icon.svg" alt="Brick Racing Logo" width="28" height="28" />
+          <h1>BRICK RACING</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="gamepad-pill" class="gamepad-pill hidden" title="Controller Connected" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          </svg>
+          <span>PAD</span>
+        </div>
+        <div class="sound-control" title="Sound Volume">
+          <button id="btn-sound" class="icon-btn icon-btn-ghost" type="button" aria-label="Toggle Sound" title="Mute / Unmute">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <input id="sound-slider" class="sound-slider" type="range" min="0" max="100" value="85" aria-label="Sound Volume" />
+        </div>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P / Esc)">
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <aside class="side-panel left-panel">
+        <div class="stats-grid">
+          <div class="panel-card stat-card">
+            <div class="panel-label">SCORE</div>
+            <div class="stat-value" id="stat-score">0</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">BEST</div>
+            <div class="stat-value accent" id="stat-best">0</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">GEAR</div>
+            <div class="stat-value" id="stat-level">1</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">ARMOR</div>
+            <div class="stat-value" id="stat-lives">3</div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="board-stage">
+        <div class="board-frame" id="board-frame">
+          <canvas id="game-canvas"></canvas>
+          <div id="callout-layer" class="callout-layer" aria-hidden="true"></div>
+
+          <div id="game-overlay" class="game-overlay">
+            <div class="overlay-card">
+              <img id="overlay-logo" class="overlay-logo" src="icon.svg" alt="Brick Racing Logo" width="56" height="56" />
+              <div id="overlay-badge" class="overlay-badge">READY</div>
+              <h2 id="overlay-title" class="overlay-title">BRICK RACING</h2>
+              <p id="overlay-subtitle" class="overlay-subtitle">
+                Dodge rival brick racers across 4 neon lanes. Hold Turbo for 2x overtake points!
+              </p>
+
+              <div id="overlay-stats" class="overlay-stats hidden">
+                <div><span>Score</span><strong id="final-score">0</strong></div>
+                <div><span>Passed</span><strong id="final-passed">0</strong></div>
+                <div><span>Gear</span><strong id="final-level">1</strong></div>
+              </div>
+
+              <button id="btn-primary-action" class="primary-btn" type="button">
+                START RACE
+              </button>
+
+              <div class="controls-hint">
+                <div class="hint-desktop">
+                  <span><kbd>←</kbd><kbd>→</kbd> Steer</span>
+                  <span><kbd>↑</kbd> / <kbd>Space</kbd> Turbo</span>
+                  <span><kbd>P</kbd> Pause</span>
+                </div>
+                <div class="hint-mobile">
+                  Swipe/Tap lanes or use pedals below
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel right-panel">
+        <div class="panel-card desktop-shortcuts">
+          <div class="panel-label">TRACK PICKUPS</div>
+          <ul class="shortcut-list">
+            <li><span style="color:#38bdf8">SHIELD</span><span>Blocks 1 Crash</span></li>
+            <li><span style="color:#fbbf24">NITRO</span><span>+150 Bonus</span></li>
+            <li><span style="color:#fb7185">TURBO</span><span>Hold 2x Score</span></li>
+          </ul>
+        </div>
+
+        <div class="panel-card desktop-shortcuts">
+          <div class="panel-label controls-label">
+            <span>CONTROLS</span>
+            <span id="controls-gamepad-icon" class="controls-gp-icon hidden" title="Gamepad Connected" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              </svg>
+            </span>
+          </div>
+          <ul class="shortcut-list">
+            <li><span>Lane Left</span><kbd>← / A</kbd></li>
+            <li><span>Lane Right</span><kbd>→ / D</kbd></li>
+            <li><span>Turbo Gas</span><kbd>↑ / Space</kbd></li>
+            <li><span>Pause</span><kbd>P / Esc</kbd></li>
+          </ul>
+
+          <div id="gamepad-shortcuts" class="gamepad-shortcuts hidden">
+            <div class="gp-divider">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              </svg>
+              <span>GAMEPAD</span>
+            </div>
+            <ul class="shortcut-list gp-list">
+              <li><span>Steer</span><span class="gp-btns"><span class="gp-key gp-pad">✚ / Stick</span></span></li>
+              <li><span>Turbo</span><span class="gp-btns"><span class="gp-key gp-a">A</span></span></li>
+              <li><span>Pause</span><span class="gp-btns"><span class="gp-key gp-bumper">☰</span></span></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="touch-controls" id="touch-controls" aria-label="Touch Controls">
+      <div class="touch-cluster">
+        <button class="touch-btn touch-btn-wide" data-action="left" type="button" aria-label="Steer Left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="touch-btn touch-btn-wide" data-action="right" type="button" aria-label="Steer Right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+      <div class="touch-cluster">
+        <button class="touch-btn touch-btn-primary touch-btn-pill" data-action="boost" type="button" aria-label="Hold Turbo">
+          TURBO
+        </button>
+      </div>
+    </footer>
+
+    <div class="author-footer">
+      <span>Made with <span class="author-heart" aria-label="love">♥</span> by</span>
+      <a class="author-link" href="https://www.instagram.com/amit.kumar.podar/" target="_blank" rel="noopener noreferrer" aria-label="Amit Kumar Poddar on Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>@amit.kumar.podar</span>
+      </a>
+    </div>
+  </div>
+
+  <script src="../../audio.js"></script>
+  <script src="../../shared/arcade.js"></script>
+  <script src="racing.js"></script>
+</body>
+</html>
