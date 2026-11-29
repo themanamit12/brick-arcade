@@ -225,6 +225,9 @@
         }, { onConflict: 'user_id,game_id' });
 
       if (error) throw error;
+      window.dispatchEvent(new CustomEvent('brick-arcade:score-pushed', {
+        detail: { gameKey, score: bestToPush }
+      }));
     } catch (err) {
       console.warn('[ArcadeCloud] pushBest error:', err && err.message ? err.message : err);
     }
@@ -313,6 +316,130 @@
     };
   }
 
+  function makeOverlayAvatar(name, avatarUrl) {
+    const fallback = () => {
+      const s = document.createElement('span');
+      s.className = 'ov-top3-avatar ov-top3-fallback';
+      s.textContent = (String(name || 'P').trim()[0] || 'P').toUpperCase();
+      return s;
+    };
+    if (!avatarUrl) return fallback();
+    const img = document.createElement('img');
+    img.className = 'ov-top3-avatar';
+    img.src = avatarUrl;
+    img.alt = '';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => {
+      if (img.parentNode) img.replaceWith(fallback());
+    }, { once: true });
+    return img;
+  }
+
+  function initOverlayTop3() {
+    const card = document.querySelector('.overlay-card[data-top3-key]');
+    if (!card) return;
+    const gameKey = card.dataset.top3Key;
+    if (!gameKey || !GAME_KEYS.includes(gameKey)) return;
+
+    const overlayEl = document.getElementById('game-overlay');
+    const badgeEl = document.getElementById('overlay-badge');
+    const anchorBtn = document.getElementById('btn-primary-action');
+
+    const box = document.createElement('div');
+    box.id = 'overlay-top3';
+    box.className = 'overlay-top3 hidden';
+    if (anchorBtn && anchorBtn.parentNode === card) {
+      card.insertBefore(box, anchorBtn);
+    } else {
+      card.appendChild(box);
+    }
+
+    let cachedRows = [];
+    let inflight = false;
+
+    function renderBox() {
+      const isPaused = badgeEl && badgeEl.textContent.trim().toUpperCase() === 'PAUSED';
+      if (isPaused || !cachedRows.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'ov-top3-head';
+      head.textContent = 'TOP 3 PLAYERS';
+      box.appendChild(head);
+
+      const list = document.createElement('ul');
+      list.className = 'ov-top3-list';
+      const me = currentUser;
+
+      cachedRows.slice(0, 3).forEach((row, idx) => {
+        const isMe = Boolean(me && row.userId === me.id);
+        const li = document.createElement('li');
+        li.className = `ov-top3-row rank-${idx + 1}` + (isMe ? ' is-me' : '');
+
+        const left = document.createElement('span');
+        left.className = 'ov-top3-left';
+
+        const rk = document.createElement('span');
+        rk.className = 'ov-top3-rank';
+        rk.textContent = `#${idx + 1}`;
+
+        const av = makeOverlayAvatar(row.name, row.avatarUrl);
+
+        const nm = document.createElement('span');
+        nm.className = 'ov-top3-name';
+        nm.textContent = row.name;
+
+        left.append(rk, av, nm);
+
+        const sc = document.createElement('span');
+        sc.className = 'ov-top3-score';
+        sc.textContent = row.score.toLocaleString();
+
+        li.append(left, sc);
+        list.appendChild(li);
+      });
+
+      box.appendChild(list);
+      box.classList.remove('hidden');
+    }
+
+    async function refreshTop3() {
+      if (inflight || !isConfigured()) return;
+      inflight = true;
+      try {
+        const { rows } = await fetchLeaderboard(gameKey);
+        cachedRows = rows || [];
+        renderBox();
+      } catch (_) {
+        // Keep silent if offline
+      } finally {
+        inflight = false;
+      }
+    }
+
+    if (overlayEl && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => {
+        if (!overlayEl.classList.contains('hidden-fade')) {
+          renderBox();
+        }
+      }).observe(overlayEl, { attributes: true, attributeFilter: ['class'] });
+    }
+    if (badgeEl && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(renderBox).observe(badgeEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    window.addEventListener('brick-arcade:scores-synced', refreshTop3);
+    window.addEventListener('brick-arcade:score-pushed', (e) => {
+      if (e && e.detail && e.detail.gameKey === gameKey) refreshTop3();
+    });
+    window.addEventListener('brick-arcade:cloud-change', renderBox);
+
+    refreshTop3();
+  }
+
   window.ArcadeCloud = {
     GAME_KEYS,
     isConfigured,
@@ -330,8 +457,12 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => init());
+    document.addEventListener('DOMContentLoaded', () => {
+      init();
+      initOverlayTop3();
+    });
   } else {
     init();
+    initOverlayTop3();
   }
 })();

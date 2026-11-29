@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brick-arcade-v3';
+const CACHE_NAME = 'brick-arcade-v4';
 
 const CORE_ASSETS = [
   './',
@@ -7,11 +7,11 @@ const CORE_ASSETS = [
   './favicon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './shared/arcade.css?v=3',
+  './shared/arcade.css?v=4',
   './shared/arcade.js?v=2',
   './shared/cloud-config.js?v=2',
-  './shared/cloud.js?v=3',
-  './style.css?v=3',
+  './shared/cloud.js?v=4',
+  './style.css?v=4',
   './game.js?v=2',
   './hub.css?v=6',
   './hub.js?v=5',
