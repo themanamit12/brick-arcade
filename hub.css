@@ -538,6 +538,10 @@ html, body.hub-page {
 
 .secondary-btn {
   width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
@@ -548,12 +552,23 @@ html, body.hub-page {
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.12s ease;
 }
 
 .secondary-btn:hover {
   border-color: var(--border-glow);
   background: rgba(30, 41, 69, 0.9);
+}
+
+.secondary-btn:active {
+  transform: scale(0.98);
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .cloud-profile-box {
