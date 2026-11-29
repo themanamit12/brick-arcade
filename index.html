@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TETRIX // Neon Block Arcade</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>TETRIX</h1>
+      </div>
+      <div class="top-actions">
+        <div id="gamepad-pill" class="gamepad-pill hidden" title="Controller Connected" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="12" x2="10" y2="12"></line>
+            <line x1="8" y1="10" x2="8" y2="14"></line>
+            <line x1="15" y1="13" x2="15.01" y2="13"></line>
+            <line x1="18" y1="11" x2="18.01" y2="11"></line>
+            <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+          </svg>
+          <span>PAD</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="Toggle Sound" title="Sound On/Off">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause Game" title="Pause (P / Esc)">
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+          <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="game-layout">
+      <!-- Left Column (Desktop) / Top Strip (Mobile): Hold & Stats -->
+      <aside class="side-panel left-panel">
+        <div class="panel-card hold-card" id="hold-tap-zone" title="Hold Piece (C / Shift)">
+          <div class="panel-label">HOLD</div>
+          <canvas id="hold-canvas" width="96" height="64"></canvas>
+        </div>
+
+        <div class="stats-grid">
+          <div class="panel-card stat-card">
+            <div class="panel-label">SCORE</div>
+            <div class="stat-value" id="stat-score">0</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">BEST</div>
+            <div class="stat-value accent" id="stat-best">0</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">LEVEL</div>
+            <div class="stat-value" id="stat-level">1</div>
+          </div>
+          <div class="panel-card stat-card">
+            <div class="panel-label">LINES</div>
+            <div class="stat-value" id="stat-lines">0</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Playfield -->
+      <section class="board-stage">
+        <div class="board-frame" id="board-frame">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- Floating Callout Overlay -->
+          <div id="callout-layer" class="callout-layer" aria-hidden="true"></div>
+
+          <!-- Start / Pause / Game Over Overlay -->
+          <div id="game-overlay" class="game-overlay">
+            <div class="overlay-card">
+              <div id="overlay-badge" class="overlay-badge">READY</div>
+              <h2 id="overlay-title" class="overlay-title">TETRIX</h2>
+              <p id="overlay-subtitle" class="overlay-subtitle">
+                Stack blocks, clear lines, trigger combos &amp; T-spins.
+              </p>
+
+              <div id="overlay-stats" class="overlay-stats hidden">
+                <div><span>Score</span><strong id="final-score">0</strong></div>
+                <div><span>Lines</span><strong id="final-lines">0</strong></div>
+                <div><span>Level</span><strong id="final-level">1</strong></div>
+              </div>
+
+              <button id="btn-primary-action" class="primary-btn" type="button">
+                START GAME
+              </button>
+
+              <div class="controls-hint">
+                <div class="hint-desktop">
+                  <span><kbd>←</kbd><kbd>→</kbd> Move</span>
+                  <span><kbd>↑</kbd>/<kbd>Z</kbd> Rotate</span>
+                  <span><kbd>↓</kbd> Soft</span>
+                  <span><kbd>Space</kbd> Drop</span>
+                  <span><kbd>C</kbd> Hold</span>
+                </div>
+                <div class="hint-mobile">
+                  Swipe board or use arcade controls below
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (Desktop) / Compact Strip (Mobile): Next Queue -->
+      <aside class="side-panel right-panel">
+        <div class="panel-card next-card">
+          <div class="panel-label">NEXT</div>
+          <canvas id="next-canvas" width="96" height="220"></canvas>
+        </div>
+
+        <div class="panel-card desktop-shortcuts">
+          <div class="panel-label controls-label">
+            <span>CONTROLS</span>
+            <span id="controls-gamepad-icon" class="controls-gp-icon hidden" title="Gamepad Connected" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              </svg>
+            </span>
+          </div>
+          <ul class="shortcut-list">
+            <li><span>Move</span><kbd>← →</kbd></li>
+            <li><span>Rotate CW</span><kbd>↑ / X</kbd></li>
+            <li><span>Rotate CCW</span><kbd>Z</kbd></li>
+            <li><span>Soft Drop</span><kbd>↓</kbd></li>
+            <li><span>Hard Drop</span><kbd>Space</kbd></li>
+            <li><span>Hold</span><kbd>C / Shift</kbd></li>
+            <li><span>Pause</span><kbd>P / Esc</kbd></li>
+          </ul>
+
+          <div id="gamepad-shortcuts" class="gamepad-shortcuts hidden">
+            <div class="gp-divider">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <line x1="15" y1="13" x2="15.01" y2="13"></line>
+                <line x1="18" y1="11" x2="18.01" y2="11"></line>
+                <rect x="2" y="6" width="20" height="12" rx="4"></rect>
+              </svg>
+              <span>GAMEPAD</span>
+            </div>
+            <ul class="shortcut-list gp-list">
+              <li><span>Move</span><span class="gp-btns"><span class="gp-key gp-pad">✚</span></span></li>
+              <li><span>Rotate CW</span><span class="gp-btns"><span class="gp-key gp-a">A</span></span></li>
+              <li><span>Rotate CCW</span><span class="gp-btns"><span class="gp-key gp-b">B</span><span class="gp-key gp-x">X</span></span></li>
+              <li><span>Soft Drop</span><span class="gp-btns"><span class="gp-key gp-pad">↓</span></span></li>
+              <li><span>Hard Drop</span><span class="gp-btns"><span class="gp-key gp-y">Y</span><span class="gp-key gp-pad">↑</span></span></li>
+              <li><span>Hold</span><span class="gp-btns"><span class="gp-key gp-bumper">LB/RB</span></span></li>
+              <li><span>Pause</span><span class="gp-btns"><span class="gp-key gp-bumper">☰</span></span></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Mobile Touch Arcade Pad (visible on touch/small viewports) -->
+    <footer class="touch-controls" id="touch-controls" aria-label="Touch Controls">
+      <div class="touch-cluster touch-left">
+        <button class="touch-btn" data-action="left" type="button" aria-label="Move Left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="touch-btn" data-action="down" type="button" aria-label="Soft Drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button class="touch-btn" data-action="right" type="button" aria-label="Move Right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <div class="touch-cluster touch-center">
+        <button class="touch-btn touch-btn-pill" data-action="hold" type="button" aria-label="Hold Piece">
+          HOLD
+        </button>
+        <button class="touch-btn touch-btn-drop" data-action="hardDrop" type="button" aria-label="Hard Drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"></polyline><polyline points="7 6 12 11 17 6"></polyline></svg>
+          <span>DROP</span>
+        </button>
+      </div>
+
+      <div class="touch-cluster touch-right">
+        <button class="touch-btn" data-action="rotateCCW" type="button" aria-label="Rotate Counter-Clockwise">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+        <button class="touch-btn touch-btn-primary" data-action="rotateCW" type="button" aria-label="Rotate Clockwise">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
