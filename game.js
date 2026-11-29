@@ -131,6 +131,7 @@
 
   const btnPause = document.getElementById('btn-pause');
   const btnSound = document.getElementById('btn-sound');
+  const soundSlider = document.getElementById('sound-slider');
   const gamepadPill = document.getElementById('gamepad-pill');
   const controlsGamepadIcon = document.getElementById('controls-gamepad-icon');
   const gamepadShortcutsEl = document.getElementById('gamepad-shortcuts');
@@ -423,12 +424,18 @@
   function updateSoundIcon() {
     const onSvg = btnSound.querySelector('.icon-sound-on');
     const offSvg = btnSound.querySelector('.icon-sound-off');
-    if (window.soundFX.enabled) {
+    const isAudible = window.soundFX.enabled && window.soundFX.volume > 0;
+    if (isAudible) {
       onSvg.classList.remove('hidden');
       offSvg.classList.add('hidden');
     } else {
       onSvg.classList.add('hidden');
       offSvg.classList.remove('hidden');
+    }
+    if (soundSlider) {
+      const pct = isAudible ? Math.round(window.soundFX.volume * 100) : 0;
+      soundSlider.value = String(pct);
+      soundSlider.style.setProperty('--vol', `${pct}%`);
     }
   }
 
@@ -1713,6 +1720,20 @@
     updateSoundIcon();
     if (window.soundFX.enabled) window.soundFX.rotate();
   });
+
+  if (soundSlider) {
+    let lastPreviewTime = 0;
+    soundSlider.addEventListener('input', () => {
+      const pct = Math.max(0, Math.min(100, Number(soundSlider.value) || 0));
+      window.soundFX.setVolume(pct / 100);
+      updateSoundIcon();
+      const now = performance.now();
+      if (pct > 0 && now - lastPreviewTime > 120) {
+        lastPreviewTime = now;
+        window.soundFX.rotate();
+      }
+    });
+  }
 
   holdTapZone.addEventListener('click', () => {
     window.soundFX.unlock();
