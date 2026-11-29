@@ -5,6 +5,7 @@ html, body.hub-page {
   overflow-x: hidden;
   overflow-y: auto;
   touch-action: pan-y;
+  scroll-behavior: smooth;
 }
 
 .hub-shell {
@@ -757,6 +758,224 @@ html, body.hub-page {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Compact Top-3 Champions Strip */
+.top3-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(145deg, rgba(20, 28, 48, 0.78), rgba(11, 16, 30, 0.88));
+  border: 1px solid rgba(251, 191, 36, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+.top3-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.top3-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #fbbf24;
+}
+
+.top3-title svg {
+  width: 14px;
+  height: 14px;
+}
+
+.top3-more-link {
+  font-family: var(--font-display);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.top3-more-link:hover {
+  text-decoration: underline;
+}
+
+.top3-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.top3-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.top3-card.rank-1 {
+  border-color: rgba(251, 191, 36, 0.48);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(15, 23, 42, 0.86));
+}
+
+.top3-card.rank-2 {
+  border-color: rgba(226, 232, 240, 0.34);
+}
+
+.top3-card.rank-3 {
+  border-color: rgba(251, 146, 60, 0.36);
+}
+
+.top3-card.is-me {
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.18);
+}
+
+.top3-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.top3-rank {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.top3-card.rank-1 .top3-rank { color: #fbbf24; }
+.top3-card.rank-2 .top3-rank { color: #e2e8f0; }
+.top3-card.rank-3 .top3-rank { color: #fb923c; }
+
+.top3-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f8fafc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top3-score {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+/* Inline Hall of Fame Section */
+.hof-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(165deg, rgba(20, 28, 48, 0.84), rgba(11, 16, 30, 0.92));
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.hof-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hof-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hof-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fbbf24;
+}
+
+.hof-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.hof-cta-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+}
+
+.hof-cta-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: var(--accent);
+}
+
+.hof-cta-btn:active {
+  transform: scale(0.96);
+}
+
+.hof-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lb-you-pill {
+  font-family: var(--font-display);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.22);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #86efac;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .top3-cards {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .hof-section {
+    padding: 14px 15px;
+  }
+
+  .hof-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 600px) {

@@ -31,7 +31,6 @@
   }
 
   refreshScores();
-  window.addEventListener('brick-arcade:scores-synced', refreshScores);
 
   // Cloud Account & Leaderboard Modals
   const btnAccount = document.getElementById('btn-account');
@@ -64,8 +63,17 @@
   const lbStatus = document.getElementById('lb-status');
   const lbList = document.getElementById('lb-list');
 
+  const top3Strip = document.getElementById('top3-strip');
+  const top3Cards = document.getElementById('top3-cards');
+  const hofSection = document.getElementById('hall-of-fame');
+  const hofSubtitle = document.getElementById('hof-subtitle');
+  const hofCtaBtn = document.getElementById('hof-cta-btn');
+  const hofStatus = document.getElementById('hof-status');
+  const hofList = document.getElementById('hof-list');
+
   let authMode = 'signin';
   let activeLbScope = 'total';
+  let activeHofScope = 'total';
 
   function anyModalOpen() {
     return (cloudModal && !cloudModal.classList.contains('hidden')) ||
@@ -238,6 +246,128 @@
     });
   }
 
+  function buildLeaderboardRow(row, i, me) {
+    const isMe = Boolean(me && row.userId === me.id);
+    const li = document.createElement('li');
+    li.className = 'lb-row' + (isMe ? ' is-me' : '');
+
+    const left = document.createElement('div');
+    left.className = 'lb-left';
+    const rank = document.createElement('span');
+    rank.className = 'lb-rank' + (i < 3 ? ` top-${i + 1}` : '');
+    rank.textContent = `#${i + 1}`;
+    const avatar = createAvatarEl(row.name, row.avatarUrl);
+    const name = document.createElement('span');
+    name.className = 'lb-name';
+    name.textContent = row.name;
+    left.append(rank, avatar, name);
+
+    if (isMe) {
+      const you = document.createElement('span');
+      you.className = 'lb-you-pill';
+      you.textContent = 'YOU';
+      left.appendChild(you);
+    }
+
+    const sc = document.createElement('span');
+    sc.className = 'lb-score';
+    sc.textContent = row.score.toLocaleString();
+
+    li.append(left, sc);
+    return li;
+  }
+
+  function renderTop3Strip(rows, me) {
+    if (!top3Strip || !top3Cards) return;
+    if (!rows || !rows.length) {
+      top3Strip.classList.add('hidden');
+      return;
+    }
+
+    top3Cards.innerHTML = '';
+    rows.slice(0, 3).forEach((row, i) => {
+      const isMe = Boolean(me && row.userId === me.id);
+      const card = document.createElement('div');
+      card.className = `top3-card rank-${i + 1}` + (isMe ? ' is-me' : '');
+
+      const left = document.createElement('div');
+      left.className = 'top3-left';
+      const rank = document.createElement('span');
+      rank.className = 'top3-rank';
+      rank.textContent = `#${i + 1}`;
+      const avatar = createAvatarEl(row.name, row.avatarUrl, 'sm');
+      const name = document.createElement('span');
+      name.className = 'top3-name';
+      name.textContent = row.name;
+      left.append(rank, avatar, name);
+
+      const sc = document.createElement('span');
+      sc.className = 'top3-score';
+      sc.textContent = row.score.toLocaleString();
+
+      card.append(left, sc);
+      top3Cards.appendChild(card);
+    });
+    top3Strip.classList.remove('hidden');
+  }
+
+  async function loadHallOfFame(scope = activeHofScope) {
+    activeHofScope = scope;
+    document.querySelectorAll('[data-hof-scope]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.hofScope === scope);
+    });
+
+    const user = cloud ? cloud.getUser() : null;
+    if (hofCtaBtn) {
+      hofCtaBtn.textContent = user ? 'SYNC MY SCORES' : 'SIGN IN TO COMPETE';
+    }
+
+    if (!hofList || !hofStatus) return;
+    if (!cloud || !cloud.isConfigured()) {
+      if (hofSection) hofSection.classList.add('hidden');
+      return;
+    }
+
+    try {
+      const { rows } = await cloud.fetchLeaderboard(scope);
+      if (scope === 'total') {
+        renderTop3Strip(rows, user);
+      }
+
+      hofList.innerHTML = '';
+      if (!rows.length) {
+        showAuthMsg(hofStatus, 'No scores yet for this cartridge. Be the first to claim #1!');
+        if (hofSubtitle) {
+          hofSubtitle.textContent = 'Set a new high score and claim the #1 crown.';
+        }
+        return;
+      }
+
+      hofStatus.classList.add('hidden');
+      rows.slice(0, 10).forEach((row, i) => {
+        hofList.appendChild(buildLeaderboardRow(row, i, user));
+      });
+
+      if (hofSubtitle) {
+        if (!user) {
+          hofSubtitle.textContent = `Beat ${rows[0].name}'s ${rows[0].score.toLocaleString()} to claim #1!`;
+        } else {
+          const myIdx = rows.findIndex((r) => r.userId === user.id);
+          if (myIdx === 0) {
+            hofSubtitle.textContent = 'You hold #1! Keep pushing your record higher.';
+          } else if (myIdx > 0) {
+            const gap = Math.max(1, rows[0].score - rows[myIdx].score);
+            hofSubtitle.textContent = `You're ranked #${myIdx + 1} — ${gap.toLocaleString()} pts behind #1!`;
+          } else {
+            hofSubtitle.textContent = 'Play any cartridge while signed in to enter the rankings!';
+          }
+        }
+      }
+    } catch (err) {
+      showAuthMsg(hofStatus, err && err.message ? err.message : 'Could not load rankings.', 'error');
+    }
+  }
+
   async function loadLeaderboard(scope) {
     activeLbScope = scope;
     document.querySelectorAll('[data-lb-scope]').forEach((b) => {
@@ -261,31 +391,30 @@
       lbStatus.classList.add('hidden');
       const me = cloud.getUser();
       rows.forEach((row, i) => {
-        const li = document.createElement('li');
-        li.className = 'lb-row' + (me && row.userId === me.id ? ' is-me' : '');
-
-        const left = document.createElement('div');
-        left.className = 'lb-left';
-        const rank = document.createElement('span');
-        rank.className = 'lb-rank' + (i < 3 ? ` top-${i + 1}` : '');
-        rank.textContent = `#${i + 1}`;
-        const avatar = createAvatarEl(row.name, row.avatarUrl);
-        const name = document.createElement('span');
-        name.className = 'lb-name';
-        name.textContent = row.name;
-        left.append(rank, avatar, name);
-
-        const sc = document.createElement('span');
-        sc.className = 'lb-score';
-        sc.textContent = row.score.toLocaleString();
-
-        li.append(left, sc);
-        lbList.appendChild(li);
+        lbList.appendChild(buildLeaderboardRow(row, i, me));
       });
     } catch (err) {
       showAuthMsg(lbStatus, err && err.message ? err.message : 'Failed to load leaderboard.', 'error');
     }
   }
+
+  if (hofCtaBtn) {
+    hofCtaBtn.addEventListener('click', async () => {
+      const user = cloud ? cloud.getUser() : null;
+      if (!user) {
+        openCloudModal();
+        return;
+      }
+      hofCtaBtn.disabled = true;
+      await cloud.syncAllScores();
+      await loadHallOfFame(activeHofScope);
+      hofCtaBtn.disabled = false;
+    });
+  }
+
+  document.querySelectorAll('[data-hof-scope]').forEach((btn) => {
+    btn.addEventListener('click', () => loadHallOfFame(btn.dataset.hofScope));
+  });
 
   if (btnLeaderboard) {
     btnLeaderboard.addEventListener('click', () => {
@@ -304,8 +433,21 @@
     btn.addEventListener('click', () => loadLeaderboard(btn.dataset.lbScope));
   });
 
-  window.addEventListener('brick-arcade:cloud-change', updateCloudUI);
+  window.addEventListener('brick-arcade:cloud-change', () => {
+    updateCloudUI();
+    if (hofCtaBtn && cloud) {
+      hofCtaBtn.textContent = cloud.getUser() ? 'SYNC MY SCORES' : 'SIGN IN TO COMPETE';
+    }
+  });
+  window.addEventListener('brick-arcade:scores-synced', () => {
+    refreshScores();
+    loadHallOfFame(activeHofScope);
+    if (activeHofScope !== 'total' && cloud && cloud.isConfigured()) {
+      cloud.fetchLeaderboard('total').then(({ rows }) => renderTop3Strip(rows, cloud.getUser())).catch(() => {});
+    }
+  });
   updateCloudUI();
+  loadHallOfFame('total');
 
   // Keyboard + Gamepad navigation across tiles
   let selectedIdx = -1;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brick-arcade-v2';
+const CACHE_NAME = 'brick-arcade-v3';
 
 const CORE_ASSETS = [
   './',
@@ -13,8 +13,8 @@ const CORE_ASSETS = [
   './shared/cloud.js?v=3',
   './style.css?v=3',
   './game.js?v=2',
-  './hub.css?v=4',
-  './hub.js?v=4',
+  './hub.css?v=5',
+  './hub.js?v=5',
   './audio.js?v=2'
 ];
 

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared/arcade.css?v=3" />
-  <link rel="stylesheet" href="hub.css?v=4" />
+  <link rel="stylesheet" href="hub.css?v=5" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -95,6 +95,25 @@
         <span>ARCADE TOTAL BEST</span>
         <strong id="hub-total-score">0</strong>
       </div>
+    </section>
+
+    <!-- Compact Top-3 Champions Strip (Above Games) -->
+    <section id="top3-strip" class="top3-strip hidden" aria-label="Top Arcade Champions">
+      <div class="top3-head">
+        <div class="top3-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span>TOP CHAMPIONS</span>
+        </div>
+        <a class="top3-more-link" href="#hall-of-fame">FULL RANKS &darr;</a>
+      </div>
+      <div id="top3-cards" class="top3-cards"></div>
     </section>
 
     <!-- Game Tiles Grid -->
@@ -244,6 +263,28 @@
       </a>
     </main>
 
+    <!-- Inline Hall of Fame Section (Below Games) -->
+    <section id="hall-of-fame" class="hof-section" aria-label="Hall of Fame Leaderboard">
+      <div class="hof-head">
+        <div class="hof-title-wrap">
+          <h2 class="hof-title">HALL OF FAME</h2>
+          <p id="hof-subtitle" class="hof-subtitle">Global top scores across all 6 arcade cartridges</p>
+        </div>
+        <button id="hof-cta-btn" class="hof-cta-btn" type="button">SIGN IN TO COMPETE</button>
+      </div>
+      <div class="lb-filters" id="hof-filters">
+        <button class="lb-filter-btn active" type="button" data-hof-scope="total">TOTAL</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="tetrix_best">TETRIX</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="snake_best">SNAKE</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="breaker_best">BREAKER</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="racing_best">RACING</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="shooter_best">SHOOTER</button>
+        <button class="lb-filter-btn" type="button" data-hof-scope="tank_best">TANK</button>
+      </div>
+      <div id="hof-status" class="auth-msg hidden"></div>
+      <ul id="hof-list" class="lb-list hof-list"></ul>
+    </section>
+
     <div class="hub-controls-bar">
       <span><kbd>←</kbd><kbd>→</kbd> Select Game</span>
       <span><kbd>Enter</kbd> / <kbd>Space</kbd> Launch</span>
@@ -355,6 +396,6 @@
   <script src="shared/cloud-config.js?v=2"></script>
   <script src="shared/cloud.js?v=3"></script>
   <script src="shared/arcade.js?v=2"></script>
-  <script src="hub.js?v=4"></script>
+  <script src="hub.js?v=5"></script>
 </body>
 </html>
