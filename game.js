@@ -363,6 +363,7 @@
     updateStatsUI(false);
     spawnPiece();
     setGameState(STATE.PLAYING);
+    window.soundFX.start();
   }
 
   function setGameState(nextState) {
