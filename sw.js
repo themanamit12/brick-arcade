@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   './shared/cloud.js?v=3',
   './style.css?v=3',
   './game.js?v=2',
-  './hub.css?v=5',
+  './hub.css?v=6',
   './hub.js?v=5',
   './audio.js?v=2'
 ];

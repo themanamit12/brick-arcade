@@ -988,4 +988,25 @@ html, body.hub-page {
   .cloud-pill-btn .hide-xs {
     display: none;
   }
+
+  .hub-page .brand h1 {
+    font-size: 0.88rem;
+    letter-spacing: 0.08em;
+  }
+
+  #btn-account-label {
+    max-width: 64px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 480px) {
+  .hub-page .sound-slider {
+    display: none;
+  }
+
+  .hub-page .sound-control {
+    padding: 0 3px;
+  }
 }
