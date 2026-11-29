@@ -29,6 +29,9 @@
     } catch (_) {
       // Ignore storage errors
     }
+    if (window.ArcadeCloud && typeof window.ArcadeCloud.pushBest === 'function') {
+      window.ArcadeCloud.pushBest(key, val);
+    }
   }
 
   function haptic(ms) {

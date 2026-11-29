@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="shared/arcade.css" />
-  <link rel="stylesheet" href="hub.css" />
+  <link rel="stylesheet" href="shared/arcade.css?v=2" />
+  <link rel="stylesheet" href="hub.css?v=2" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -39,6 +39,26 @@
           </svg>
           <span>PAD</span>
         </div>
+
+        <button id="btn-leaderboard" class="cloud-pill-btn" type="button" aria-label="Global Leaderboard" title="Global Leaderboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span class="hide-xs">RANKS</span>
+        </button>
+
+        <button id="btn-account" class="cloud-pill-btn" type="button" aria-label="Cloud Sync and Sign In" title="Cloud Sync & Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+          <span id="btn-account-label">SIGN IN</span>
+        </button>
+
         <div class="sound-control" title="Sound Volume">
           <button id="btn-sound" class="icon-btn icon-btn-ghost" type="button" aria-label="Toggle Sound" title="Mute / Unmute">
             <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -239,8 +259,86 @@
     </div>
   </div>
 
+  <!-- Cloud Account / Login Modal -->
+  <div id="cloud-modal" class="hub-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="hub-modal">
+      <div class="hub-modal-head">
+        <h3 id="cloud-modal-title" class="hub-modal-title">CLOUD SYNC</h3>
+        <button class="hub-modal-close" id="btn-close-cloud" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="cloud-not-configured" class="cloud-setup-box hidden">
+        <p>Your scores are currently saved locally in this browser. To enable cross-device Cloud Sync &amp; Login:</p>
+        <p>1. Create a free Supabase project and run <code>supabase-schema.sql</code> in its SQL Editor.</p>
+        <p>2. Paste your Project URL and Anon Key into <code>shared/cloud-config.js</code>.</p>
+      </div>
+
+      <div id="cloud-auth-view" class="hidden">
+        <div class="auth-tabs">
+          <button class="auth-tab active" type="button" data-auth-mode="signin">SIGN IN</button>
+          <button class="auth-tab" type="button" data-auth-mode="signup">CREATE ACCOUNT</button>
+        </div>
+
+        <form id="cloud-auth-form" class="auth-form" style="margin-top:12px;">
+          <div class="auth-field hidden" id="field-player-name">
+            <label for="auth-name">Player Name</label>
+            <input id="auth-name" type="text" maxlength="24" placeholder="e.g. Amit" autocomplete="nickname" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" required placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="auth-field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password" />
+          </div>
+          <div id="auth-feedback" class="auth-msg hidden"></div>
+          <button id="btn-auth-submit" class="primary-btn" type="submit">SIGN IN &amp; SYNC</button>
+        </form>
+
+        <button id="btn-google-auth" class="secondary-btn" type="button" style="margin-top:10px;">
+          CONTINUE WITH GOOGLE
+        </button>
+      </div>
+
+      <div id="cloud-profile-view" class="hidden">
+        <div class="cloud-profile-box">
+          <div class="cloud-profile-name" id="profile-name">Player</div>
+          <div class="cloud-profile-email" id="profile-email">you@example.com</div>
+        </div>
+        <div id="profile-feedback" class="auth-msg success hidden" style="margin-top:10px;"></div>
+        <button id="btn-sync-now" class="primary-btn" type="button" style="margin-top:12px;">SYNC SCORES NOW</button>
+        <button id="btn-sign-out" class="secondary-btn" type="button" style="margin-top:8px;">SIGN OUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Leaderboard Modal -->
+  <div id="leaderboard-modal" class="hub-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lb-modal-title">
+    <div class="hub-modal">
+      <div class="hub-modal-head">
+        <h3 id="lb-modal-title" class="hub-modal-title">LEADERBOARD</h3>
+        <button class="hub-modal-close" id="btn-close-lb" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="lb-filters" id="lb-filters">
+        <button class="lb-filter-btn active" type="button" data-lb-scope="total">TOTAL</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="tetrix_best">TETRIX</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="snake_best">SNAKE</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="breaker_best">BREAKER</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="racing_best">RACING</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="shooter_best">SHOOTER</button>
+        <button class="lb-filter-btn" type="button" data-lb-scope="tank_best">TANK</button>
+      </div>
+      <div id="lb-status" class="auth-msg hidden"></div>
+      <ul id="lb-list" class="lb-list"></ul>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="audio.js?v=2"></script>
-  <script src="shared/arcade.js"></script>
-  <script src="hub.js"></script>
+  <script src="shared/cloud-config.js"></script>
+  <script src="shared/cloud.js"></script>
+  <script src="shared/arcade.js?v=2"></script>
+  <script src="hub.js?v=2"></script>
 </body>
 </html>

@@ -209,6 +209,9 @@
     } catch (_) {
       // Ignore storage errors
     }
+    if (window.ArcadeCloud && typeof window.ArcadeCloud.pushBest === 'function') {
+      window.ArcadeCloud.pushBest('tetrix_best', val);
+    }
   }
 
   function haptic(ms) {
