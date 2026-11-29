@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>TETRIX // Neon Block Arcade</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -22,7 +24,7 @@
     <!-- Top Header Bar -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-dot"></span>
+        <img class="brand-logo" src="favicon.svg" alt="TETRIX Logo" width="28" height="28" />
         <h1>TETRIX</h1>
       </div>
       <div class="top-actions">
@@ -100,6 +102,7 @@
           <!-- Start / Pause / Game Over Overlay -->
           <div id="game-overlay" class="game-overlay">
             <div class="overlay-card">
+              <img id="overlay-logo" class="overlay-logo" src="favicon.svg" alt="TETRIX Logo" width="56" height="56" />
               <div id="overlay-badge" class="overlay-badge">READY</div>
               <h2 id="overlay-title" class="overlay-title">TETRIX</h2>
               <p id="overlay-subtitle" class="overlay-subtitle">

@@ -109,12 +109,12 @@ html, body {
   gap: 10px;
 }
 
-.brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #38bdf8, #a855f7);
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+.brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
 }
 
 .brand h1 {
@@ -501,8 +501,22 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   animation: overlay-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: block;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.5));
+  animation: logo-float 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes logo-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
 }
 
 @keyframes overlay-pop {

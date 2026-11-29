@@ -114,6 +114,7 @@
 
   const calloutLayer = document.getElementById('callout-layer');
   const overlayEl = document.getElementById('game-overlay');
+  const overlayLogo = document.getElementById('overlay-logo');
   const overlayBadge = document.getElementById('overlay-badge');
   const overlayTitle = document.getElementById('overlay-title');
   const overlaySubtitle = document.getElementById('overlay-subtitle');
@@ -379,6 +380,7 @@
     overlayEl.classList.remove('hidden-fade');
     overlayBadge.classList.remove('gameover');
     overlayStats.classList.add('hidden');
+    if (overlayLogo) overlayLogo.classList.toggle('hidden', gameState !== STATE.IDLE);
 
     if (gameState === STATE.IDLE) {
       overlayBadge.textContent = 'READY';
