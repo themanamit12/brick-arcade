@@ -2,12 +2,11 @@
   'use strict';
 
   /**
-   * Paste your Supabase Project URL and public anon key below to enable
-   * cross-device Cloud Sync, Login, and Global Leaderboards.
-   * (Both values are safe to expose in client-side GitHub Pages code when RLS is enabled.)
+   * Supabase configuration for Brick Arcade (project: brick-arcade).
+   * Publishable keys are safe to expose in client-side code with RLS enabled.
    */
   window.BRICK_ARCADE_CLOUD_CONFIG = {
-    supabaseUrl: '',
-    supabaseAnonKey: ''
+    supabaseUrl: 'https://oxlfajmrshcjlizcaajn.supabase.co',
+    supabaseAnonKey: 'sb_publishable_wudAh3Ap8aCmCMxqN9wenw_KnzeFm4z'
   };
 })();

@@ -1,4 +1,3 @@
--- Run this once in your Supabase Project -> SQL Editor
 -- Sets up per-user cross-device best scores + global leaderboard for Brick Arcade.
 
 create table if not exists public.arcade_scores (
@@ -24,6 +23,9 @@ create index if not exists idx_arcade_scores_game_score
 
 alter table public.arcade_scores enable row level security;
 
+grant select on public.arcade_scores to anon;
+grant select, insert, update, delete on public.arcade_scores to authenticated;
+
 drop policy if exists "Anyone can read arcade scores" on public.arcade_scores;
 create policy "Anyone can read arcade scores"
   on public.arcade_scores
@@ -35,22 +37,22 @@ create policy "Users can insert own arcade scores"
   on public.arcade_scores
   for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can update own arcade scores" on public.arcade_scores;
 create policy "Users can update own arcade scores"
   on public.arcade_scores
   for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete own arcade scores" on public.arcade_scores;
 create policy "Users can delete own arcade scores"
   on public.arcade_scores
   for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 create or replace view public.arcade_total_leaderboard
 with (security_invoker = true) as
