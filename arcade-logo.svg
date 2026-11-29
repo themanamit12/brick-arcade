@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#131c36" />
+      <stop offset="100%" stop-color="#070a12" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="consoleBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#1e1b4b" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer neon tile frame -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="url(#borderGrad)" stroke-width="2.5" />
+
+  <!-- Handheld Brick Game Console body -->
+  <rect x="14" y="8" width="36" height="48" rx="6" fill="url(#consoleBody)" stroke="#94a3b8" stroke-width="1.2" />
+
+  <!-- Glowing console screen -->
+  <rect x="18" y="12" width="28" height="20" rx="3" fill="url(#screenGrad)" stroke="#7dd3fc" stroke-width="1" />
+
+  <!-- Tiny neon bricks inside console screen -->
+  <rect x="22" y="15" width="4" height="4" rx="1" fill="#fde047" />
+  <rect x="26.5" y="15" width="4" height="4" rx="1" fill="#fde047" />
+  <rect x="26.5" y="19.5" width="4" height="4" rx="1" fill="#fde047" />
+  <rect x="35" y="24" width="4" height="4" rx="1" fill="#86efac" />
+  <rect x="39.5" y="24" width="4" height="4" rx="1" fill="#86efac" />
+  <rect x="35" y="19.5" width="4" height="4" rx="1" fill="#86efac" />
+
+  <!-- Left D-Pad -->
+  <rect x="21" y="38" width="3.5" height="10" rx="1" fill="#e2e8f0" />
+  <rect x="17.75" y="41.25" width="10" height="3.5" rx="1" fill="#e2e8f0" />
+
+  <!-- Right Action Buttons -->
+  <circle cx="42" cy="40" r="2.7" fill="#f43f5e" stroke="#fda4af" stroke-width="0.7" />
+  <circle cx="36" cy="45.5" r="2.7" fill="#fbbf24" stroke="#fef08a" stroke-width="0.7" />
+</svg>
