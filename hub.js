@@ -85,7 +85,11 @@
   const lbModal = document.getElementById('leaderboard-modal');
   const btnCloseLb = document.getElementById('btn-close-lb');
   const lbStatus = document.getElementById('lb-status');
+  const lbTop3 = document.getElementById('lb-top3');
   const lbList = document.getElementById('lb-list');
+  const lbSearchInput = document.getElementById('lb-search-input');
+  const lbSearchClear = document.getElementById('lb-search-clear');
+  let cachedLbRows = [];
 
   const top3Strip = document.getElementById('top3-strip');
   const top3Cards = document.getElementById('top3-cards');
@@ -606,6 +610,69 @@
     }
   }
 
+  function renderLeaderboardModalRows() {
+    if (!lbList || !lbStatus) return;
+    const rawQuery = lbSearchInput ? lbSearchInput.value.trim() : '';
+    const query = rawQuery.toLowerCase();
+    if (lbSearchClear) {
+      lbSearchClear.classList.toggle('hidden', rawQuery.length === 0);
+    }
+
+    if (lbTop3) lbTop3.innerHTML = '';
+    lbList.innerHTML = '';
+
+    if (!cachedLbRows.length) {
+      if (lbTop3) lbTop3.classList.add('hidden');
+      lbList.classList.add('hidden');
+      showAuthMsg(lbStatus, 'No scores recorded yet. Sign in and set the first record!');
+      return;
+    }
+
+    const me = cloud ? cloud.getUser() : null;
+
+    if (query) {
+      if (lbTop3) lbTop3.classList.add('hidden');
+      const matches = [];
+      cachedLbRows.forEach((row, idx) => {
+        if (String(row.name || '').toLowerCase().includes(query)) {
+          matches.push({ row, idx });
+        }
+      });
+
+      if (!matches.length) {
+        lbList.classList.add('hidden');
+        showAuthMsg(lbStatus, `No players found matching "${rawQuery}".`);
+        return;
+      }
+
+      lbStatus.classList.add('hidden');
+      matches.forEach(({ row, idx }) => {
+        lbList.appendChild(buildLeaderboardRow(row, idx, me));
+      });
+      lbList.classList.remove('hidden');
+      return;
+    }
+
+    lbStatus.classList.add('hidden');
+    const topScore = cachedLbRows[0].score;
+    if (lbTop3) {
+      cachedLbRows.slice(0, 3).forEach((row, i) => {
+        lbTop3.appendChild(buildHofSpotlightCard(row, i, topScore, me));
+      });
+      lbTop3.classList.remove('hidden');
+    }
+
+    const restRows = cachedLbRows.slice(3);
+    if (restRows.length) {
+      restRows.forEach((row, i) => {
+        lbList.appendChild(buildLeaderboardRow(row, i + 3, me));
+      });
+      lbList.classList.remove('hidden');
+    } else {
+      lbList.classList.add('hidden');
+    }
+  }
+
   async function loadLeaderboard(scope) {
     activeLbScope = scope;
     document.querySelectorAll('[data-lb-scope]').forEach((b) => {
@@ -613,25 +680,28 @@
     });
 
     if (!cloud || !cloud.isConfigured()) {
+      cachedLbRows = [];
+      if (lbTop3) {
+        lbTop3.innerHTML = '';
+        lbTop3.classList.add('hidden');
+      }
       lbList.innerHTML = '';
       showAuthMsg(lbStatus, 'Configure Supabase in shared/cloud-config.js to enable global leaderboards.');
       return;
     }
 
+    if (lbTop3) {
+      lbTop3.innerHTML = '';
+      lbTop3.classList.add('hidden');
+    }
     lbList.innerHTML = '';
     showAuthMsg(lbStatus, 'Loading top scores...');
     try {
-      const { rows } = await cloud.fetchLeaderboard(scope);
-      if (!rows.length) {
-        showAuthMsg(lbStatus, 'No scores recorded yet. Sign in and set the first record!');
-        return;
-      }
-      lbStatus.classList.add('hidden');
-      const me = cloud.getUser();
-      rows.forEach((row, i) => {
-        lbList.appendChild(buildLeaderboardRow(row, i, me));
-      });
+      const { rows } = await cloud.fetchLeaderboard(scope, 100);
+      cachedLbRows = rows || [];
+      renderLeaderboardModalRows();
     } catch (err) {
+      cachedLbRows = [];
       showAuthMsg(lbStatus, err && err.message ? err.message : 'Failed to load leaderboard.', 'error');
     }
   }
@@ -670,6 +740,18 @@
   document.querySelectorAll('[data-lb-scope]').forEach((btn) => {
     btn.addEventListener('click', () => loadLeaderboard(btn.dataset.lbScope));
   });
+  if (lbSearchInput) {
+    lbSearchInput.addEventListener('input', renderLeaderboardModalRows);
+  }
+  if (lbSearchClear) {
+    lbSearchClear.addEventListener('click', () => {
+      if (lbSearchInput) {
+        lbSearchInput.value = '';
+        lbSearchInput.focus();
+      }
+      renderLeaderboardModalRows();
+    });
+  }
 
   window.addEventListener('brick-arcade:cloud-change', () => {
     updateCloudUI();

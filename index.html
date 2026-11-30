@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared/arcade.css?v=6" />
-  <link rel="stylesheet" href="hub.css?v=13" />
+  <link rel="stylesheet" href="hub.css?v=14" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -437,7 +437,16 @@
         <button class="lb-filter-btn" type="button" data-lb-scope="shooter_best">SHOOTER</button>
         <button class="lb-filter-btn" type="button" data-lb-scope="tank_best">TANK</button>
       </div>
+      <div class="lb-search-wrap">
+        <svg class="lb-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="lb-search-input" class="lb-search-input" type="search" maxlength="32" placeholder="Search player name..." autocomplete="off" aria-label="Search player in leaderboard" />
+        <button id="lb-search-clear" class="lb-search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+      </div>
       <div id="lb-status" class="auth-msg hidden"></div>
+      <div id="lb-top3" class="hof-top3-grid hidden"></div>
       <ul id="lb-list" class="lb-list"></ul>
     </div>
   </div>
@@ -446,8 +455,8 @@
   <script src="audio.js?v=2"></script>
   <script src="hub-music.js?v=5"></script>
   <script src="shared/cloud-config.js?v=2"></script>
-  <script src="shared/cloud.js?v=6"></script>
+  <script src="shared/cloud.js?v=7"></script>
   <script src="shared/arcade.js?v=2"></script>
-  <script src="hub.js?v=11"></script>
+  <script src="hub.js?v=12"></script>
 </body>
 </html>

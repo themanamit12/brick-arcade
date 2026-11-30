@@ -277,15 +277,16 @@
     notifyChange();
   }
 
-  async function fetchLeaderboard(scope = 'total') {
+  async function fetchLeaderboard(scope = 'total', limit = 15) {
     await init();
     if (!client) return { configured: false, rows: [] };
+    const safeLimit = Math.max(1, Math.min(200, Number(limit) || 15));
 
     if (scope === 'total') {
       const { data, error } = await client
         .from('arcade_total_leaderboard')
         .select('user_id, player_name, avatar_url, total_score')
-        .limit(15);
+        .limit(safeLimit);
       if (error) throw error;
       return {
         configured: true,
@@ -303,7 +304,7 @@
       .select('user_id, player_name, avatar_url, best_score')
       .eq('game_id', scope)
       .order('best_score', { ascending: false })
-      .limit(15);
+      .limit(safeLimit);
     if (error) throw error;
     return {
       configured: true,
