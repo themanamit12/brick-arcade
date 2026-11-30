@@ -356,25 +356,27 @@
 
     let cachedRows = [];
     let inflight = false;
+    let lastFetchAt = 0;
 
     function renderBox() {
       const isPaused = badgeEl && badgeEl.textContent.trim().toUpperCase() === 'PAUSED';
-      if (isPaused || !cachedRows.length) {
+      if (!cachedRows.length) {
         box.classList.add('hidden');
         return;
       }
 
+      const limit = isPaused ? 10 : 3;
       box.innerHTML = '';
       const head = document.createElement('div');
       head.className = 'ov-top3-head';
-      head.textContent = 'TOP 3 PLAYERS';
+      head.textContent = isPaused ? 'HALL OF FAME · TOP 10' : 'TOP 3 PLAYERS';
       box.appendChild(head);
 
       const list = document.createElement('ul');
-      list.className = 'ov-top3-list';
+      list.className = 'ov-top3-list' + (isPaused ? ' is-top10' : '');
       const me = currentUser;
 
-      cachedRows.slice(0, 3).forEach((row, idx) => {
+      cachedRows.slice(0, limit).forEach((row, idx) => {
         const isMe = Boolean(me && row.userId === me.id);
         const li = document.createElement('li');
         li.className = `ov-top3-row rank-${idx + 1}` + (isMe ? ' is-me' : '');
@@ -406,11 +408,14 @@
       box.classList.remove('hidden');
     }
 
-    async function refreshTop3() {
+    async function refreshTop3(force = false) {
       if (inflight || !isConfigured()) return;
+      const now = Date.now();
+      if (!force && lastFetchAt && now - lastFetchAt < 12000) return;
       inflight = true;
       try {
         const { rows } = await fetchLeaderboard(gameKey);
+        lastFetchAt = Date.now();
         cachedRows = rows || [];
         renderBox();
       } catch (_) {
@@ -424,6 +429,7 @@
       new MutationObserver(() => {
         if (!overlayEl.classList.contains('hidden-fade')) {
           renderBox();
+          refreshTop3(false);
         }
       }).observe(overlayEl, { attributes: true, attributeFilter: ['class'] });
     }
@@ -431,13 +437,13 @@
       new MutationObserver(renderBox).observe(badgeEl, { childList: true, characterData: true, subtree: true });
     }
 
-    window.addEventListener('brick-arcade:scores-synced', refreshTop3);
+    window.addEventListener('brick-arcade:scores-synced', () => refreshTop3(true));
     window.addEventListener('brick-arcade:score-pushed', (e) => {
-      if (e && e.detail && e.detail.gameKey === gameKey) refreshTop3();
+      if (e && e.detail && e.detail.gameKey === gameKey) refreshTop3(true);
     });
     window.addEventListener('brick-arcade:cloud-change', renderBox);
 
-    refreshTop3();
+    refreshTop3(true);
   }
 
   window.ArcadeCloud = {

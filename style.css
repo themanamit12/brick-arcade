@@ -1189,3 +1189,15 @@ kbd {
   color: #fbbf24;
   flex-shrink: 0;
 }
+
+.ov-top3-list.is-top10 {
+  max-height: 168px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.game-overlay {
+  touch-action: pan-y;
+}
