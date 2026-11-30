@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared/arcade.css?v=6" />
-  <link rel="stylesheet" href="hub.css?v=9" />
+  <link rel="stylesheet" href="hub.css?v=10" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -85,19 +85,20 @@
     <!-- Hero Banner -->
     <section class="hub-hero">
       <div class="hub-hero-copy">
-        <div class="hub-kicker">6-IN-1 HANDHELD CLASSICS</div>
+        <div class="hub-kicker-row">
+          <div class="hub-kicker">6-IN-1 HANDHELD CLASSICS</div>
+          <div class="hub-best-pill" title="Combined best score across all 6 games">
+            <span class="hub-best-dot" aria-hidden="true"></span>
+            <span class="hub-best-label">6-IN-1 BEST</span>
+            <strong id="hub-total-score">0</strong>
+          </div>
+        </div>
         <h2 class="hub-title">CHOOSE YOUR CARTRIDGE</h2>
         <p class="hub-subtitle">
           Childhood brick-game favorites reimagined in crisp neon—playable with keyboard, touch controls, or gamepad.
         </p>
       </div>
       <div class="hub-hero-right">
-        <div class="hub-best-pill" title="Combined best score across all 6 games">
-          <span class="hub-best-dot" aria-hidden="true"></span>
-          <span class="hub-best-label">6-IN-1 BEST</span>
-          <strong id="hub-total-score">0</strong>
-        </div>
-
         <div id="cart-player" class="cart-player" aria-label="Retro Cartridge Music Player">
           <div class="cart-ridges" aria-hidden="true">
             <span></span><span></span><span></span>
