@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="shared/arcade.css?v=6" />
-  <link rel="stylesheet" href="hub.css?v=8" />
+  <link rel="stylesheet" href="hub.css?v=9" />
 </head>
 <body class="hub-page">
   <div class="ambient-bg" aria-hidden="true">
@@ -91,9 +91,55 @@
           Childhood brick-game favorites reimagined in crisp neon—playable with keyboard, touch controls, or gamepad.
         </p>
       </div>
-      <div class="hub-total-score">
-        <span>ARCADE TOTAL BEST</span>
-        <strong id="hub-total-score">0</strong>
+      <div class="hub-hero-right">
+        <div class="hub-best-pill" title="Combined best score across all 6 games">
+          <span class="hub-best-dot" aria-hidden="true"></span>
+          <span class="hub-best-label">6-IN-1 BEST</span>
+          <strong id="hub-total-score">0</strong>
+        </div>
+
+        <div id="cart-player" class="cart-player" aria-label="Retro Cartridge Music Player">
+          <div class="cart-ridges" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="cart-deck-body">
+            <div class="cart-screen">
+              <div class="cart-screen-top">
+                <span class="cart-chip">BGM DECK</span>
+                <span id="cart-track-num" class="cart-track-num">01/05</span>
+              </div>
+              <div class="cart-screen-main">
+                <div class="cart-eq" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="cart-track-meta">
+                  <div id="cart-track-title" class="cart-track-title">NEON TETRIX</div>
+                  <div id="cart-track-sub" class="cart-track-sub">CLASSIC PULSE</div>
+                </div>
+              </div>
+            </div>
+            <div class="cart-controls">
+              <button id="btn-bgm-toggle" class="cart-btn cart-btn-play" type="button" aria-label="Play Retro Music" title="Play / Pause Music">
+                <svg class="icon-bgm-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+                <svg class="icon-bgm-pause hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                  <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                </svg>
+              </button>
+              <button id="btn-bgm-next" class="cart-btn cart-btn-next" type="button" aria-label="Next Retro Track" title="Next Track (5 Chiptunes)">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="4 5 14 12 4 19 4 5"></polygon>
+                  <rect x="16.5" y="5" width="3" height="14" rx="1"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="cart-pins" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -396,9 +442,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="audio.js?v=2"></script>
+  <script src="hub-music.js?v=1"></script>
   <script src="shared/cloud-config.js?v=2"></script>
   <script src="shared/cloud.js?v=6"></script>
   <script src="shared/arcade.js?v=2"></script>
-  <script src="hub.js?v=6"></script>
+  <script src="hub.js?v=7"></script>
 </body>
 </html>

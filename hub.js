@@ -4,7 +4,7 @@
   const { loadBest, initSoundControls, createGamepadTracker } = window.ArcadeShell;
   const cloud = window.ArcadeCloud;
 
-  initSoundControls(() => window.soundFX.rotate());
+  const soundControls = initSoundControls(() => window.soundFX.rotate());
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
@@ -640,4 +640,48 @@
     requestAnimationFrame(pollHubGamepad);
   }
   requestAnimationFrame(pollHubGamepad);
+
+  // Retro Cartridge Music Player
+  const cartPlayer = document.getElementById('cart-player');
+  const btnBgmToggle = document.getElementById('btn-bgm-toggle');
+  const btnBgmNext = document.getElementById('btn-bgm-next');
+  const cartTrackNum = document.getElementById('cart-track-num');
+  const cartTrackTitle = document.getElementById('cart-track-title');
+  const cartTrackSub = document.getElementById('cart-track-sub');
+  const hubMusic = window.HubMusic;
+
+  function renderCartPlayer(state) {
+    if (!cartPlayer || !state) return;
+    cartPlayer.classList.toggle('is-playing', state.isPlaying);
+    cartPlayer.style.setProperty('--cart-accent', state.track.accent);
+
+    if (cartTrackNum) {
+      cartTrackNum.textContent = `${String(state.trackIndex + 1).padStart(2, '0')}/${String(state.totalTracks).padStart(2, '0')}`;
+    }
+    if (cartTrackTitle) cartTrackTitle.textContent = state.track.title;
+    if (cartTrackSub) cartTrackSub.textContent = state.isPlaying ? state.track.subtitle : 'PAUSED · TAP PLAY';
+
+    if (btnBgmToggle) {
+      const playIcon = btnBgmToggle.querySelector('.icon-bgm-play');
+      const pauseIcon = btnBgmToggle.querySelector('.icon-bgm-pause');
+      if (playIcon) playIcon.classList.toggle('hidden', state.isPlaying);
+      if (pauseIcon) pauseIcon.classList.toggle('hidden', !state.isPlaying);
+      btnBgmToggle.setAttribute('aria-label', state.isPlaying ? 'Pause Retro Music' : 'Play Retro Music');
+    }
+    if (soundControls && typeof soundControls.updateSoundIcon === 'function') {
+      soundControls.updateSoundIcon();
+    }
+  }
+
+  if (hubMusic && cartPlayer) {
+    hubMusic.onChange(renderCartPlayer);
+    renderCartPlayer(hubMusic.getState());
+
+    if (btnBgmToggle) {
+      btnBgmToggle.addEventListener('click', () => hubMusic.toggle());
+    }
+    if (btnBgmNext) {
+      btnBgmNext.addEventListener('click', () => hubMusic.next());
+    }
+  }
 })();
