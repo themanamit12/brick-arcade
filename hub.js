@@ -277,6 +277,92 @@
     return li;
   }
 
+  const TROPHY_THEMES = {
+    1: {
+      cupTop: '#fff7cc',
+      cupMid: '#fbbf24',
+      cupDark: '#b45309',
+      rim: '#fde68a',
+      handle: '#f59e0b',
+      baseTop: '#f59e0b',
+      baseDark: '#78350f',
+      plaque: '#181003',
+      stroke: '#fef08a'
+    },
+    2: {
+      cupTop: '#ffffff',
+      cupMid: '#cbd5e1',
+      cupDark: '#475569',
+      rim: '#f1f5f9',
+      handle: '#94a3b8',
+      baseTop: '#94a3b8',
+      baseDark: '#1e293b',
+      plaque: '#0b1220',
+      stroke: '#e2e8f0'
+    },
+    3: {
+      cupTop: '#ffedd5',
+      cupMid: '#ea8c47',
+      cupDark: '#7c2d12',
+      rim: '#fdba74',
+      handle: '#d97706',
+      baseTop: '#c26528',
+      baseDark: '#431407',
+      plaque: '#180904',
+      stroke: '#fdba74'
+    }
+  };
+
+  function buildTrophySvg(rankNum) {
+    const t = TROPHY_THEMES[rankNum] || TROPHY_THEMES[3];
+    const p = `tr-${rankNum}`;
+    const crown = rankNum === 1
+      ? `<path d="M74 17 L78 8 L85 13 L90 5 L95 13 L102 8 L106 17 Z" fill="url(#${p}-cup)" stroke="${t.stroke}" stroke-width="1.2" stroke-linejoin="round" />`
+      : '';
+    return `
+      <svg class="trophy-svg" viewBox="0 0 180 198" aria-hidden="true">
+        <defs>
+          <linearGradient id="${p}-cup" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${t.cupTop}" />
+            <stop offset="48%" stop-color="${t.cupMid}" />
+            <stop offset="100%" stop-color="${t.cupDark}" />
+          </linearGradient>
+          <linearGradient id="${p}-base" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="${t.baseTop}" />
+            <stop offset="100%" stop-color="${t.baseDark}" />
+          </linearGradient>
+        </defs>
+        ${crown}
+        <!-- Handles -->
+        <path d="M44 34 C13 34, 13 84, 49 93" fill="none" stroke="${t.handle}" stroke-width="8.5" stroke-linecap="round" />
+        <path d="M44 34 C16 34, 16 82, 48 91" fill="none" stroke="${t.cupTop}" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
+        <path d="M136 34 C167 34, 167 84, 131 93" fill="none" stroke="${t.handle}" stroke-width="8.5" stroke-linecap="round" />
+        <path d="M136 34 C164 34, 164 82, 132 91" fill="none" stroke="${t.cupTop}" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
+
+        <!-- Chalice Body & Stem -->
+        <path d="M38 24 L142 24 C142 84, 114 110, 102 120 L107 144 L73 144 L78 120 C66 110, 38 84, 38 24 Z"
+          fill="url(#${p}-cup)" stroke="${t.stroke}" stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M47 31 C47 68, 60 95, 76 112" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.32" />
+
+        <!-- Cup Rim -->
+        <rect x="33" y="19" width="114" height="9" rx="4.5" fill="${t.rim}" stroke="${t.stroke}" stroke-width="1.2" />
+
+        <!-- Ornate Avatar Frame -->
+        <circle cx="90" cy="62" r="28" fill="url(#${p}-base)" stroke="${t.stroke}" stroke-width="2" />
+        <circle cx="90" cy="62" r="24" fill="${t.plaque}" />
+
+        <!-- Laurel Accent behind Rank Badge -->
+        <path d="M67 98 C68 107, 76 111, 84 111" fill="none" stroke="${t.stroke}" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+        <path d="M113 98 C112 107, 104 111, 96 111" fill="none" stroke="${t.stroke}" stroke-width="2.4" stroke-linecap="round" opacity="0.85" />
+
+        <!-- Pedestal Base & Score Plaque -->
+        <path d="M46 144 L134 144 L141 154 L39 154 Z" fill="${t.rim}" stroke="${t.stroke}" stroke-width="1.2" />
+        <path d="M32 154 L148 154 L160 194 L20 194 Z" fill="url(#${p}-base)" stroke="${t.stroke}" stroke-width="1.5" stroke-linejoin="round" />
+        <path d="M38 162 L142 162 L150 187 L30 187 Z" fill="${t.plaque}" stroke="${t.stroke}" stroke-width="1" opacity="0.94" />
+      </svg>
+    `;
+  }
+
   function renderTop3Strip(rows, me) {
     if (!top3Strip || !top3Cards) return;
     if (!rows || !rows.length) {
@@ -284,29 +370,59 @@
       return;
     }
 
+    const topRows = rows.slice(0, 3);
+    // Podium order: #2 left, #1 center, #3 right (when 3 players)
+    const podiumOrder = topRows.length >= 3 ? [1, 0, 2] : (topRows.length === 2 ? [1, 0] : [0]);
+
     top3Cards.innerHTML = '';
-    rows.slice(0, 3).forEach((row, i) => {
+    podiumOrder.forEach((idx) => {
+      const row = topRows[idx];
+      if (!row) return;
+      const rankNum = idx + 1;
       const isMe = Boolean(me && row.userId === me.id);
-      const card = document.createElement('div');
-      card.className = `top3-card rank-${i + 1}` + (isMe ? ' is-me' : '');
 
-      const left = document.createElement('div');
-      left.className = 'top3-left';
-      const rank = document.createElement('span');
-      rank.className = 'top3-rank';
-      rank.textContent = `#${i + 1}`;
-      const avatar = createAvatarEl(row.name, row.avatarUrl, 'sm');
-      const name = document.createElement('span');
-      name.className = 'top3-name';
-      name.textContent = row.name;
-      left.append(rank, avatar, name);
+      const slot = document.createElement('div');
+      slot.className = `trophy-slot rank-${rankNum}` + (isMe ? ' is-me' : '');
+      slot.setAttribute('aria-label', `Rank ${rankNum}: ${row.name}, ${row.score.toLocaleString()} points`);
 
-      const sc = document.createElement('span');
-      sc.className = 'top3-score';
-      sc.textContent = row.score.toLocaleString();
+      const cupWrap = document.createElement('div');
+      cupWrap.className = 'trophy-cup-wrap';
+      cupWrap.innerHTML = buildTrophySvg(rankNum);
 
-      card.append(left, sc);
-      top3Cards.appendChild(card);
+      const avatarRing = document.createElement('div');
+      avatarRing.className = 'trophy-avatar-ring';
+      avatarRing.appendChild(createAvatarEl(row.name, row.avatarUrl, 'trophy-avatar'));
+
+      const rankBadge = document.createElement('span');
+      rankBadge.className = 'trophy-rank-badge';
+      rankBadge.textContent = String(rankNum);
+
+      const nameplate = document.createElement('div');
+      nameplate.className = 'trophy-nameplate';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'trophy-name';
+      nameSpan.textContent = row.name;
+      nameplate.appendChild(nameSpan);
+      if (isMe) {
+        const youTag = document.createElement('span');
+        youTag.className = 'trophy-you';
+        youTag.textContent = 'YOU';
+        nameplate.appendChild(youTag);
+      }
+
+      const scorePlaque = document.createElement('div');
+      scorePlaque.className = 'trophy-base-score';
+      const coin = document.createElement('span');
+      coin.className = 'trophy-coin';
+      coin.setAttribute('aria-hidden', 'true');
+      const scoreVal = document.createElement('span');
+      scoreVal.className = 'trophy-score-val';
+      scoreVal.textContent = row.score.toLocaleString();
+      scorePlaque.append(coin, scoreVal);
+
+      cupWrap.append(avatarRing, rankBadge, nameplate, scorePlaque);
+      slot.appendChild(cupWrap);
+      top3Cards.appendChild(slot);
     });
     top3Strip.classList.remove('hidden');
   }
