@@ -166,6 +166,7 @@
 
   let isPlaying = false;
   let pausedByHidden = false;
+  let pendingAutoPlay = false;
   let step = 0;
   let nextStepTime = 0;
   let timerId = null;
@@ -363,6 +364,7 @@
   function pause() {
     isPlaying = false;
     pausedByHidden = false;
+    pendingAutoPlay = false;
     if (timerId) {
       clearInterval(timerId);
       timerId = null;
@@ -371,6 +373,7 @@
   }
 
   function toggle() {
+    pendingAutoPlay = false;
     if (isPlaying) {
       pause();
     } else {
@@ -378,7 +381,88 @@
     }
   }
 
+  function setTrackById(id) {
+    const idx = TRACKS.findIndex((t) => t.id === id);
+    if (idx < 0) return false;
+    trackIndex = idx;
+    step = 0;
+    try {
+      localStorage.setItem(STORAGE_KEY, String(trackIndex));
+    } catch (_) {
+      // Ignore storage errors
+    }
+    if (isPlaying) {
+      const fx = window.soundFX;
+      if (fx && fx.ctx) nextStepTime = fx.ctx.currentTime + 0.03;
+    }
+    emit();
+    return true;
+  }
+
+  function tryAutoPlay() {
+    const fx = window.soundFX;
+    if (!fx || !fx.enabled || fx.volume <= 0) return;
+    const audio = ensureBgmBus();
+    if (!audio) return;
+
+    const activate = () => {
+      if (audio.ctx.state !== 'running') return false;
+      pendingAutoPlay = false;
+      cleanupGestureListeners();
+      if (!isPlaying) startLoop();
+      return true;
+    };
+
+    const gestureEvents = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mouseup', 'keydown', 'click'];
+    function cleanupGestureListeners() {
+      gestureEvents.forEach((evt) => {
+        window.removeEventListener(evt, onFirstGesture, true);
+      });
+      if (audio.ctx && typeof audio.ctx.removeEventListener === 'function') {
+        audio.ctx.removeEventListener('statechange', onCtxStateChange);
+      }
+    }
+
+    function onCtxStateChange() {
+      if (pendingAutoPlay) activate();
+    }
+
+    function onFirstGesture(e) {
+      if (!pendingAutoPlay) {
+        cleanupGestureListeners();
+        return;
+      }
+      const target = e && e.target;
+      if (target && target.closest && target.closest('#btn-bgm-toggle, #btn-bgm-next, #btn-sound')) {
+        pendingAutoPlay = false;
+        cleanupGestureListeners();
+        return;
+      }
+      audio.ctx.resume().then(() => {
+        if (pendingAutoPlay) activate();
+      }).catch(() => {});
+    }
+
+    if (activate()) return;
+
+    pendingAutoPlay = true;
+    emit();
+
+    if (audio.ctx && typeof audio.ctx.addEventListener === 'function') {
+      audio.ctx.addEventListener('statechange', onCtxStateChange);
+    }
+
+    audio.ctx.resume().then(() => {
+      if (pendingAutoPlay) activate();
+    }).catch(() => {});
+
+    gestureEvents.forEach((evt) => {
+      window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
+    });
+  }
+
   function next() {
+    pendingAutoPlay = false;
     trackIndex = (trackIndex + 1) % TRACKS.length;
     step = 0;
     try {
@@ -398,6 +482,7 @@
   function getState() {
     return {
       isPlaying,
+      waitingAutoPlay: pendingAutoPlay,
       trackIndex,
       totalTracks: TRACKS.length,
       track: TRACKS[trackIndex]
@@ -436,6 +521,8 @@
     pause,
     toggle,
     next,
+    setTrackById,
+    tryAutoPlay,
     onChange
   };
 })();

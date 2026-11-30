@@ -3,6 +3,30 @@
 
   const { loadBest, initSoundControls, createGamepadTracker } = window.ArcadeShell;
   const cloud = window.ArcadeCloud;
+  const hubMusic = window.HubMusic;
+  let userPickedTrack = false;
+
+  const BEST_KEY_TO_TRACK = [
+    { key: 'tetrix_best', id: 'tetrix' },
+    { key: 'snake_best', id: 'snake' },
+    { key: 'breaker_best', id: 'breaker' },
+    { key: 'racing_best', id: 'racing' },
+    { key: 'shooter_best', id: 'shooter' },
+    { key: 'tank_best', id: 'tank' }
+  ];
+
+  function getTopScoreTrackId() {
+    let bestId = 'tetrix';
+    let bestVal = 0;
+    BEST_KEY_TO_TRACK.forEach(({ key, id }) => {
+      const val = loadBest(key);
+      if (val > bestVal) {
+        bestVal = val;
+        bestId = id;
+      }
+    });
+    return bestId;
+  }
 
   const soundControls = initSoundControls(() => window.soundFX.rotate());
 
@@ -557,6 +581,9 @@
   });
   window.addEventListener('brick-arcade:scores-synced', () => {
     refreshScores();
+    if (hubMusic && !userPickedTrack) {
+      hubMusic.setTrackById(getTopScoreTrackId());
+    }
     loadHallOfFame(activeHofScope);
     if (activeHofScope !== 'total' && cloud && cloud.isConfigured()) {
       cloud.fetchLeaderboard('total').then(({ rows }) => renderTop3Strip(rows, cloud.getUser())).catch(() => {});
@@ -648,7 +675,6 @@
   const cartTrackNum = document.getElementById('cart-track-num');
   const cartTrackTitle = document.getElementById('cart-track-title');
   const cartTrackSub = document.getElementById('cart-track-sub');
-  const hubMusic = window.HubMusic;
 
   function renderCartPlayer(state) {
     if (!cartPlayer || !state) return;
@@ -659,7 +685,11 @@
       cartTrackNum.textContent = `${String(state.trackIndex + 1).padStart(2, '0')}/${String(state.totalTracks).padStart(2, '0')}`;
     }
     if (cartTrackTitle) cartTrackTitle.textContent = state.track.title;
-    if (cartTrackSub) cartTrackSub.textContent = state.isPlaying ? state.track.subtitle : 'PAUSED · TAP PLAY';
+    if (cartTrackSub) {
+      cartTrackSub.textContent = state.isPlaying
+        ? state.track.subtitle
+        : (state.waitingAutoPlay ? 'TAP ANYWHERE TO PLAY' : 'PAUSED · TAP PLAY');
+    }
 
     if (btnBgmToggle) {
       const playIcon = btnBgmToggle.querySelector('.icon-bgm-play');
@@ -675,13 +705,21 @@
 
   if (hubMusic && cartPlayer) {
     hubMusic.onChange(renderCartPlayer);
+    hubMusic.setTrackById(getTopScoreTrackId());
     renderCartPlayer(hubMusic.getState());
+    hubMusic.tryAutoPlay();
 
     if (btnBgmToggle) {
-      btnBgmToggle.addEventListener('click', () => hubMusic.toggle());
+      btnBgmToggle.addEventListener('click', () => {
+        userPickedTrack = true;
+        hubMusic.toggle();
+      });
     }
     if (btnBgmNext) {
-      btnBgmNext.addEventListener('click', () => hubMusic.next());
+      btnBgmNext.addEventListener('click', () => {
+        userPickedTrack = true;
+        hubMusic.next();
+      });
     }
   }
 })();
