@@ -1,96 +1,154 @@
 (() => {
   'use strict';
 
-  // MIDI note numbers -> Hz helper (0 = rest)
   function midiToHz(midi) {
     return midi ? 440 * Math.pow(2, (midi - 69) / 12) : 0;
   }
 
-  // 5 distinct 32-step (2-bar, 16th-note) retro chiptune loops
+  // 6 catchy 64-step (4-bar, 16th-note) retro chiptune themes matching each Brick Arcade game
   const TRACKS = [
     {
       id: 'tetrix',
-      title: 'NEON TETRIX',
+      title: 'TETRIX THEME',
       subtitle: 'CLASSIC PULSE',
-      bpm: 138,
+      bpm: 136,
       accent: '#38bdf8',
       leadWave: 'square',
-      // Upbeat classic block-drop minor/major arcade hook
       lead: [
         76, 0, 71, 72, 74, 0, 72, 71, 69, 0, 69, 72, 76, 0, 74, 72,
+        71, 0, 0, 72, 74, 0, 76, 0, 72, 0, 69, 0, 69, 0, 0, 0,
+        0, 74, 0, 77, 81, 0, 79, 77, 76, 0, 0, 72, 76, 0, 74, 72,
         71, 0, 71, 72, 74, 0, 76, 0, 72, 0, 69, 0, 69, 0, 0, 0
       ],
       bass: [
         40, 52, 40, 52, 40, 52, 40, 52, 45, 57, 45, 57, 45, 57, 45, 57,
-        44, 56, 44, 56, 40, 52, 40, 52, 45, 57, 45, 57, 45, 52, 45, 0
+        40, 52, 40, 52, 40, 52, 40, 52, 45, 57, 45, 57, 45, 52, 45, 0,
+        38, 50, 38, 50, 38, 50, 38, 50, 36, 48, 36, 48, 36, 48, 36, 48,
+        40, 52, 40, 52, 40, 52, 40, 52, 45, 57, 45, 57, 45, 52, 45, 0
+      ],
+      chords: [
+        [64, 68, 71], [57, 60, 64], [64, 68, 71], [57, 60, 64],
+        [62, 65, 69], [60, 64, 67], [64, 68, 71], [57, 60, 64]
       ]
     },
     {
       id: 'snake',
-      title: 'CYBER SNAKE',
-      subtitle: 'SYNTH ARPEGGIO',
-      bpm: 126,
+      title: 'NEON SNAKE',
+      subtitle: 'JUNGLE GROOVE',
+      bpm: 124,
       accent: '#4ade80',
       leadWave: 'square',
-      // Hypnotic minor-key retro arpeggio groove
       lead: [
-        64, 67, 71, 76, 74, 71, 67, 71, 64, 67, 71, 79, 76, 74, 71, 67,
-        62, 66, 69, 74, 72, 69, 66, 69, 64, 67, 71, 76, 71, 0, 67, 0
+        64, 67, 71, 76, 0, 74, 71, 67, 64, 67, 71, 74, 76, 0, 71, 0,
+        72, 0, 67, 64, 67, 72, 76, 0, 74, 0, 69, 66, 69, 74, 78, 0,
+        79, 0, 76, 71, 76, 79, 78, 76, 74, 0, 71, 67, 71, 74, 76, 0,
+        72, 0, 76, 74, 0, 71, 69, 67, 66, 0, 69, 67, 64, 0, 0, 0
       ],
       bass: [
-        40, 40, 52, 40, 40, 40, 52, 40, 36, 36, 48, 36, 38, 38, 50, 38,
-        38, 38, 50, 38, 38, 38, 50, 38, 40, 40, 52, 40, 40, 47, 40, 0
+        40, 0, 40, 52, 40, 0, 52, 40, 40, 0, 40, 52, 40, 0, 47, 40,
+        36, 0, 36, 48, 36, 0, 48, 36, 38, 0, 38, 50, 38, 0, 50, 38,
+        40, 0, 40, 52, 43, 0, 43, 55, 43, 0, 43, 55, 40, 0, 52, 40,
+        36, 0, 36, 48, 38, 0, 38, 50, 38, 0, 47, 0, 40, 0, 0, 0
+      ],
+      chords: [
+        [64, 67, 71], [64, 67, 71], [60, 64, 67], [62, 66, 69],
+        [64, 67, 71], [67, 71, 74], [60, 64, 67], [62, 66, 69]
       ]
     },
     {
       id: 'breaker',
-      title: 'PIXEL BREAKER',
-      subtitle: 'ARCADE BOUNCE',
-      bpm: 134,
+      title: 'BRICK BREAKER',
+      subtitle: 'SUNNY BOUNCE',
+      bpm: 132,
       accent: '#fbbf24',
       leadWave: 'triangle',
-      // Bright energetic C-major chiptune bounce
       lead: [
-        72, 0, 76, 79, 0, 76, 72, 0, 74, 77, 81, 0, 79, 0, 74, 0,
-        76, 79, 84, 0, 81, 79, 76, 0, 74, 72, 74, 76, 72, 0, 0, 0
+        67, 72, 76, 0, 79, 0, 76, 72, 74, 76, 79, 0, 76, 0, 72, 0,
+        74, 79, 83, 0, 81, 79, 74, 0, 72, 76, 81, 0, 79, 0, 76, 0,
+        77, 81, 84, 0, 81, 77, 72, 0, 76, 79, 84, 0, 79, 0, 76, 0,
+        74, 77, 81, 0, 79, 77, 76, 74, 72, 0, 76, 79, 72, 0, 0, 0
       ],
       bass: [
-        48, 0, 60, 48, 48, 0, 60, 48, 41, 0, 53, 41, 43, 0, 55, 43,
-        45, 0, 57, 45, 41, 0, 53, 41, 43, 55, 43, 55, 48, 0, 43, 0
+        48, 0, 60, 48, 48, 0, 60, 48, 48, 0, 60, 48, 48, 0, 55, 48,
+        43, 0, 55, 43, 43, 0, 55, 43, 45, 0, 57, 45, 45, 0, 57, 45,
+        41, 0, 53, 41, 41, 0, 53, 41, 48, 0, 60, 48, 48, 0, 60, 48,
+        41, 0, 53, 41, 43, 0, 55, 43, 48, 55, 48, 55, 48, 0, 0, 0
+      ],
+      chords: [
+        [60, 64, 67], [60, 64, 67], [59, 62, 67], [60, 64, 69],
+        [60, 65, 69], [60, 64, 67], [60, 65, 69], [59, 62, 67]
       ]
     },
     {
       id: 'racing',
-      title: 'TURBO HIGHWAY',
-      subtitle: 'OUTRUN 8-BIT',
-      bpm: 148,
+      title: 'BRICK RACING',
+      subtitle: 'TURBO OUTRUN',
+      bpm: 146,
       accent: '#fb7185',
       leadWave: 'sawtooth',
-      // Fast driving highway melody
       lead: [
-        69, 69, 76, 0, 74, 72, 71, 0, 69, 72, 76, 0, 79, 76, 74, 0,
-        72, 72, 79, 0, 77, 76, 74, 0, 71, 74, 76, 74, 72, 71, 69, 0
+        69, 0, 69, 76, 0, 74, 72, 71, 69, 0, 72, 76, 0, 81, 79, 76,
+        77, 0, 72, 69, 72, 77, 76, 72, 77, 0, 76, 72, 69, 0, 0, 0,
+        79, 0, 76, 72, 76, 79, 81, 79, 76, 0, 72, 76, 79, 0, 76, 0,
+        74, 0, 79, 0, 78, 79, 83, 0, 81, 79, 76, 74, 76, 0, 0, 0
       ],
       bass: [
-        45, 45, 45, 57, 45, 45, 45, 57, 41, 41, 41, 53, 41, 41, 41, 53,
-        36, 36, 36, 48, 36, 36, 36, 48, 43, 43, 43, 55, 40, 40, 52, 40
+        45, 45, 57, 45, 45, 45, 57, 45, 45, 45, 57, 45, 45, 45, 57, 45,
+        41, 41, 53, 41, 41, 41, 53, 41, 41, 41, 53, 41, 41, 41, 53, 41,
+        36, 36, 48, 36, 36, 36, 48, 36, 36, 36, 48, 36, 36, 36, 48, 36,
+        43, 43, 55, 43, 43, 43, 55, 43, 40, 40, 52, 40, 40, 40, 52, 0
+      ],
+      chords: [
+        [60, 64, 69], [60, 64, 69], [60, 65, 69], [60, 65, 69],
+        [60, 64, 67], [60, 64, 67], [59, 62, 67], [59, 64, 67]
       ]
     },
     {
       id: 'shooter',
-      title: 'GALACTIC BOSS',
+      title: 'SPACE SHOOTER',
       subtitle: 'STARFIGHTER MIX',
-      bpm: 140,
+      bpm: 138,
       accent: '#c084fc',
       leadWave: 'square',
-      // Heroic dramatic boss-battle chiptune
       lead: [
-        64, 0, 67, 69, 71, 0, 76, 0, 74, 72, 71, 69, 71, 0, 67, 0,
-        64, 0, 67, 69, 72, 0, 79, 0, 78, 76, 74, 71, 76, 0, 0, 0
+        76, 0, 71, 76, 79, 0, 78, 76, 71, 0, 76, 79, 83, 0, 79, 0,
+        72, 0, 76, 79, 84, 0, 83, 81, 81, 0, 78, 74, 81, 0, 79, 78,
+        76, 0, 79, 83, 88, 0, 86, 83, 84, 0, 79, 76, 79, 0, 76, 0,
+        78, 0, 81, 79, 78, 0, 75, 71, 76, 0, 79, 78, 76, 0, 0, 0
       ],
       bass: [
-        40, 40, 52, 40, 43, 43, 55, 43, 45, 45, 57, 45, 43, 43, 55, 43,
-        40, 40, 52, 40, 48, 48, 60, 48, 47, 47, 59, 47, 40, 40, 52, 0
+        40, 40, 52, 40, 40, 40, 52, 40, 40, 40, 52, 40, 40, 40, 52, 40,
+        36, 36, 48, 36, 36, 36, 48, 36, 38, 38, 50, 38, 38, 38, 50, 38,
+        40, 40, 52, 40, 40, 40, 52, 40, 36, 36, 48, 36, 36, 36, 48, 36,
+        38, 38, 50, 38, 35, 35, 47, 35, 40, 40, 52, 40, 40, 0, 0, 0
+      ],
+      chords: [
+        [64, 67, 71], [64, 67, 71], [60, 64, 67], [62, 66, 69],
+        [64, 67, 71], [60, 64, 67], [62, 66, 69], [59, 63, 66]
+      ]
+    },
+    {
+      id: 'tank',
+      title: 'TANK BATTLE',
+      subtitle: 'IRON SQUAD',
+      bpm: 128,
+      accent: '#a3e635',
+      leadWave: 'square',
+      lead: [
+        67, 67, 71, 74, 79, 0, 74, 0, 76, 74, 71, 67, 69, 0, 74, 0,
+        76, 0, 71, 67, 76, 0, 79, 0, 81, 79, 76, 72, 74, 0, 0, 0,
+        71, 74, 79, 0, 78, 74, 69, 0, 71, 74, 79, 0, 81, 0, 78, 0,
+        79, 0, 76, 72, 74, 0, 78, 81, 79, 0, 74, 71, 67, 0, 0, 0
+      ],
+      bass: [
+        43, 0, 55, 43, 43, 0, 55, 43, 43, 0, 55, 43, 38, 0, 50, 38,
+        40, 0, 52, 40, 40, 0, 52, 40, 36, 0, 48, 36, 38, 50, 38, 0,
+        43, 0, 55, 43, 38, 0, 50, 38, 43, 0, 55, 43, 38, 0, 50, 38,
+        36, 0, 48, 36, 38, 0, 50, 38, 43, 55, 43, 50, 43, 0, 0, 0
+      ],
+      chords: [
+        [59, 62, 67], [59, 62, 67], [59, 64, 67], [60, 64, 69],
+        [59, 62, 67], [62, 66, 69], [60, 64, 67], [59, 62, 67]
       ]
     }
   ];
@@ -112,6 +170,7 @@
   let nextStepTime = 0;
   let timerId = null;
   let bgmBus = null;
+  let warmFilter = null;
   let noiseBuffer = null;
   const listeners = new Set();
 
@@ -135,20 +194,28 @@
     if (!bgmBus) {
       bgmBus = ctx.createGain();
       bgmBus.gain.value = 0.28;
+
+      // Gentle low-pass keeps chiptune leads warm and pleasant on speakers/headphones
+      warmFilter = ctx.createBiquadFilter();
+      warmFilter.type = 'lowpass';
+      warmFilter.frequency.value = 3400;
+      warmFilter.Q.value = 0.7;
+
+      warmFilter.connect(bgmBus);
       bgmBus.connect(fx.masterGain || ctx.destination);
     }
     if (!noiseBuffer) {
-      const len = Math.floor(ctx.sampleRate * 0.06);
+      const len = Math.floor(ctx.sampleRate * 0.08);
       noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
       const ch = noiseBuffer.getChannelData(0);
       for (let i = 0; i < len; i++) {
-        ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
       }
     }
-    return { ctx, bus: bgmBus };
+    return { ctx, bus: bgmBus, synthBus: warmFilter };
   }
 
-  function scheduleNote(ctx, bus, freq, when, dur, wave, peakGain) {
+  function scheduleNote(ctx, dest, freq, when, dur, wave, peakGain) {
     if (!freq) return;
     const osc = ctx.createOscillator();
     const amp = ctx.createGain();
@@ -156,38 +223,55 @@
     osc.frequency.setValueAtTime(freq, when);
 
     amp.gain.setValueAtTime(0.0001, when);
-    amp.gain.linearRampToValueAtTime(peakGain, when + 0.008);
+    amp.gain.linearRampToValueAtTime(peakGain, when + 0.01);
     amp.gain.exponentialRampToValueAtTime(0.0001, when + dur);
 
     osc.connect(amp);
-    amp.connect(bus);
+    amp.connect(dest);
     osc.start(when);
-    osc.stop(when + dur + 0.015);
+    osc.stop(when + dur + 0.018);
   }
 
-  function scheduleHat(ctx, bus, when, strong) {
+  function scheduleKick(ctx, dest, when) {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(135, when);
+    osc.frequency.exponentialRampToValueAtTime(42, when + 0.085);
+
+    amp.gain.setValueAtTime(0.32, when);
+    amp.gain.exponentialRampToValueAtTime(0.0001, when + 0.11);
+
+    osc.connect(amp);
+    amp.connect(dest);
+    osc.start(when);
+    osc.stop(when + 0.12);
+  }
+
+  function scheduleDrumNoise(ctx, dest, when, isSnare) {
     if (!noiseBuffer) return;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
 
     const filter = ctx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.setValueAtTime(strong ? 2600 : 5200, when);
+    filter.type = isSnare ? 'bandpass' : 'highpass';
+    filter.frequency.setValueAtTime(isSnare ? 1900 : 5600, when);
+    filter.Q.value = isSnare ? 0.9 : 0.7;
 
     const amp = ctx.createGain();
-    amp.gain.setValueAtTime(strong ? 0.14 : 0.055, when);
-    amp.gain.exponentialRampToValueAtTime(0.0001, when + (strong ? 0.055 : 0.03));
+    amp.gain.setValueAtTime(isSnare ? 0.12 : 0.045, when);
+    amp.gain.exponentialRampToValueAtTime(0.0001, when + (isSnare ? 0.07 : 0.03));
 
     src.connect(filter);
     filter.connect(amp);
-    amp.connect(bus);
+    amp.connect(dest);
     src.start(when);
   }
 
   function scheduleStep(stepIdx, when) {
     const audio = ensureBgmBus();
     if (!audio) return;
-    const { ctx, bus } = audio;
+    const { ctx, bus, synthBus } = audio;
     const track = TRACKS[trackIndex];
     const stepSec = 60 / track.bpm / 4;
 
@@ -195,18 +279,34 @@
     const bassMidi = track.bass[stepIdx % track.bass.length];
 
     if (leadMidi) {
-      const leadGain = track.leadWave === 'sawtooth' ? 0.16 : (track.leadWave === 'triangle' ? 0.28 : 0.18);
-      scheduleNote(ctx, bus, midiToHz(leadMidi), when, stepSec * 0.85, track.leadWave, leadGain);
-    }
-    if (bassMidi) {
-      scheduleNote(ctx, bus, midiToHz(bassMidi), when, stepSec * 0.8, 'triangle', 0.28);
+      const leadGain = track.leadWave === 'sawtooth' ? 0.14 : (track.leadWave === 'triangle' ? 0.25 : 0.15);
+      // Check if next step is a rest so held notes ring slightly longer
+      const nextIsRest = track.lead[(stepIdx + 1) % track.lead.length] === 0;
+      const dur = nextIsRest ? stepSec * 1.55 : stepSec * 0.88;
+      scheduleNote(ctx, synthBus, midiToHz(leadMidi), when, dur, track.leadWave, leadGain);
     }
 
-    // Crisp retro beat: kick-snare-hat pattern across 16th steps
-    if (stepIdx % 4 === 2) {
-      scheduleHat(ctx, bus, when, true);
-    } else if (stepIdx % 2 === 1) {
-      scheduleHat(ctx, bus, when, false);
+    if (bassMidi) {
+      scheduleNote(ctx, bus, midiToHz(bassMidi), when, stepSec * 0.85, 'triangle', 0.27);
+    }
+
+    // Sparkle chord arpeggio every 8th note (even steps)
+    if (stepIdx % 2 === 0 && track.chords && track.chords.length) {
+      const chordIdx = Math.floor(stepIdx / 8) % track.chords.length;
+      const triad = track.chords[chordIdx];
+      const arpNote = triad[Math.floor(stepIdx / 2) % triad.length];
+      scheduleNote(ctx, synthBus, midiToHz(arpNote), when, stepSec * 1.25, 'triangle', 0.085);
+    }
+
+    // Punchy arcade beat: kick on 0 & 8, snare on 4 & 12, soft hats on off-beats
+    const beatStep = stepIdx % 16;
+    if (beatStep === 0 || beatStep === 8 || beatStep === 10) {
+      scheduleKick(ctx, bus, when);
+    }
+    if (beatStep === 4 || beatStep === 12) {
+      scheduleDrumNoise(ctx, bus, when, true);
+    } else if (beatStep % 2 === 1) {
+      scheduleDrumNoise(ctx, bus, when, false);
     }
   }
 
@@ -217,7 +317,7 @@
 
     const track = TRACKS[trackIndex];
     const stepSec = 60 / track.bpm / 4;
-    const horizon = fx.ctx.currentTime + 0.14;
+    const horizon = fx.ctx.currentTime + 0.15;
 
     if (nextStepTime < fx.ctx.currentTime - 0.1) {
       nextStepTime = fx.ctx.currentTime + 0.02;
@@ -226,7 +326,7 @@
     while (nextStepTime < horizon) {
       scheduleStep(step, nextStepTime);
       nextStepTime += stepSec;
-      step = (step + 1) % 32;
+      step = (step + 1) % 64;
     }
   }
 
