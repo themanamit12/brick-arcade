@@ -85,6 +85,7 @@
   const lbModal = document.getElementById('leaderboard-modal');
   const btnCloseLb = document.getElementById('btn-close-lb');
   const lbStatus = document.getElementById('lb-status');
+  const lbTop3Stage = document.getElementById('lb-top3-stage');
   const lbTop3 = document.getElementById('lb-top3');
   const lbList = document.getElementById('lb-list');
   const lbSearchInput = document.getElementById('lb-search-input');
@@ -342,9 +343,9 @@
     }
   };
 
-  function buildTrophySvg(rankNum) {
+  function buildTrophySvg(rankNum, idPrefix = 'tr') {
     const t = TROPHY_THEMES[rankNum] || TROPHY_THEMES[3];
-    const p = `tr-${rankNum}`;
+    const p = `${idPrefix}-${rankNum}`;
     const crown = rankNum === 1
       ? `<path d="M74 17 L78 8 L85 13 L90 5 L95 13 L102 8 L106 17 Z" fill="url(#${p}-cup)" stroke="${t.stroke}" stroke-width="1.2" stroke-linejoin="round" />`
       : '';
@@ -392,18 +393,13 @@
     `;
   }
 
-  function renderTop3Strip(rows, me) {
-    if (!top3Strip || !top3Cards) return;
-    if (!rows || !rows.length) {
-      top3Strip.classList.add('hidden');
-      return;
-    }
-
+  function renderTrophyShelf(containerEl, rows, me, idPrefix = 'tr') {
+    if (!containerEl || !rows || !rows.length) return;
     const topRows = rows.slice(0, 3);
     // Podium order: #2 left, #1 center, #3 right (when 3 players)
     const podiumOrder = topRows.length >= 3 ? [1, 0, 2] : (topRows.length === 2 ? [1, 0] : [0]);
 
-    top3Cards.innerHTML = '';
+    containerEl.innerHTML = '';
     podiumOrder.forEach((idx) => {
       const row = topRows[idx];
       if (!row) return;
@@ -416,7 +412,7 @@
 
       const cupWrap = document.createElement('div');
       cupWrap.className = 'trophy-cup-wrap';
-      cupWrap.innerHTML = buildTrophySvg(rankNum);
+      cupWrap.innerHTML = buildTrophySvg(rankNum, idPrefix);
 
       const avatarRing = document.createElement('div');
       avatarRing.className = 'trophy-avatar-ring';
@@ -451,8 +447,17 @@
 
       cupWrap.append(avatarRing, rankBadge, nameplate, scorePlaque);
       slot.appendChild(cupWrap);
-      top3Cards.appendChild(slot);
+      containerEl.appendChild(slot);
     });
+  }
+
+  function renderTop3Strip(rows, me) {
+    if (!top3Strip || !top3Cards) return;
+    if (!rows || !rows.length) {
+      top3Strip.classList.add('hidden');
+      return;
+    }
+    renderTrophyShelf(top3Cards, rows, me, 'tr');
     top3Strip.classList.remove('hidden');
   }
 
@@ -618,20 +623,23 @@
       lbSearchClear.classList.toggle('hidden', rawQuery.length === 0);
     }
 
-    if (lbTop3) lbTop3.innerHTML = '';
     lbList.innerHTML = '';
 
     if (!cachedLbRows.length) {
-      if (lbTop3) lbTop3.classList.add('hidden');
+      if (lbTop3) lbTop3.innerHTML = '';
+      if (lbTop3Stage) lbTop3Stage.classList.add('hidden');
       lbList.classList.add('hidden');
       showAuthMsg(lbStatus, 'No scores recorded yet. Sign in and set the first record!');
       return;
     }
 
     const me = cloud ? cloud.getUser() : null;
+    if (lbTop3 && lbTop3Stage) {
+      renderTrophyShelf(lbTop3, cachedLbRows, me, 'lb');
+      lbTop3Stage.classList.remove('hidden');
+    }
 
     if (query) {
-      if (lbTop3) lbTop3.classList.add('hidden');
       const matches = [];
       cachedLbRows.forEach((row, idx) => {
         if (String(row.name || '').toLowerCase().includes(query)) {
@@ -654,14 +662,6 @@
     }
 
     lbStatus.classList.add('hidden');
-    const topScore = cachedLbRows[0].score;
-    if (lbTop3) {
-      cachedLbRows.slice(0, 3).forEach((row, i) => {
-        lbTop3.appendChild(buildHofSpotlightCard(row, i, topScore, me));
-      });
-      lbTop3.classList.remove('hidden');
-    }
-
     const restRows = cachedLbRows.slice(3);
     if (restRows.length) {
       restRows.forEach((row, i) => {
@@ -681,19 +681,15 @@
 
     if (!cloud || !cloud.isConfigured()) {
       cachedLbRows = [];
-      if (lbTop3) {
-        lbTop3.innerHTML = '';
-        lbTop3.classList.add('hidden');
-      }
+      if (lbTop3) lbTop3.innerHTML = '';
+      if (lbTop3Stage) lbTop3Stage.classList.add('hidden');
       lbList.innerHTML = '';
       showAuthMsg(lbStatus, 'Configure Supabase in shared/cloud-config.js to enable global leaderboards.');
       return;
     }
 
-    if (lbTop3) {
-      lbTop3.innerHTML = '';
-      lbTop3.classList.add('hidden');
-    }
+    if (lbTop3) lbTop3.innerHTML = '';
+    if (lbTop3Stage) lbTop3Stage.classList.add('hidden');
     lbList.innerHTML = '';
     showAuthMsg(lbStatus, 'Loading top scores...');
     try {

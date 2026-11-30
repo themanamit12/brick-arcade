@@ -689,6 +689,67 @@ html, body.hub-page {
 
 #leaderboard-modal .hub-modal {
   max-width: 480px;
+  overflow: hidden;
+}
+
+.lb-trophy-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  padding: 6px 8px 6px;
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 62% 78% at 50% 45%, rgba(251, 191, 36, 0.14), transparent 72%),
+    rgba(10, 15, 29, 0.85);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+}
+
+.top3-cards.is-compact {
+  gap: clamp(6px, 2vw, 16px);
+  padding: 0 2px;
+}
+
+.top3-cards.is-compact .trophy-slot.rank-1 {
+  width: clamp(92px, 23vw, 114px);
+}
+
+.top3-cards.is-compact .trophy-slot.rank-2 {
+  width: clamp(76px, 19vw, 94px);
+}
+
+.top3-cards.is-compact .trophy-slot.rank-3 {
+  width: clamp(72px, 18vw, 88px);
+}
+
+.top3-cards.is-compact .trophy-nameplate {
+  padding: 1px 6px;
+}
+
+.top3-cards.is-compact .trophy-name {
+  font-size: 0.56rem;
+  max-width: 68px;
+}
+
+.top3-cards.is-compact .trophy-score-val {
+  font-size: 0.56rem;
+}
+
+.top3-cards.is-compact .trophy-rank-badge {
+  font-size: 0.54rem;
+}
+
+.lb-trophy-stage .trophy-shelf-ledge {
+  height: 9px;
+  margin: -1px 0 0;
+}
+
+.lb-scroll-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
 }
 
 .lb-search-wrap {
