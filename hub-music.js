@@ -154,6 +154,15 @@
   ];
 
   const STORAGE_KEY = 'brick_arcade_bgm_track';
+  const GAME_BGM_KEY = 'brick_arcade_game_bgm';
+  const GAME_KEY_TO_TRACK = {
+    tetrix_best: 'tetrix',
+    snake_best: 'snake',
+    breaker_best: 'breaker',
+    racing_best: 'racing',
+    shooter_best: 'shooter',
+    tank_best: 'tank'
+  };
   let trackIndex = 0;
   try {
     const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
@@ -167,6 +176,7 @@
   let isPlaying = false;
   let pausedByHidden = false;
   let pendingAutoPlay = false;
+  let bgmLevel = 0.28;
   let step = 0;
   let nextStepTime = 0;
   let timerId = null;
@@ -194,7 +204,7 @@
 
     if (!bgmBus) {
       bgmBus = ctx.createGain();
-      bgmBus.gain.value = 0.28;
+      bgmBus.gain.value = bgmLevel;
 
       // Gentle low-pass keeps chiptune leads warm and pleasant on speakers/headphones
       warmFilter = ctx.createBiquadFilter();
@@ -381,15 +391,17 @@
     }
   }
 
-  function setTrackById(id) {
+  function setTrackById(id, persist = true) {
     const idx = TRACKS.findIndex((t) => t.id === id);
     if (idx < 0) return false;
     trackIndex = idx;
     step = 0;
-    try {
-      localStorage.setItem(STORAGE_KEY, String(trackIndex));
-    } catch (_) {
-      // Ignore storage errors
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, String(trackIndex));
+      } catch (_) {
+        // Ignore storage errors
+      }
     }
     if (isPlaying) {
       const fx = window.soundFX;
@@ -433,7 +445,7 @@
         return;
       }
       const target = e && e.target;
-      if (target && target.closest && target.closest('#btn-bgm-toggle, #btn-bgm-next, #btn-sound')) {
+      if (target && target.closest && target.closest('#btn-bgm-toggle, #btn-bgm-next, #btn-sound, #btn-music')) {
         pendingAutoPlay = false;
         cleanupGestureListeners();
         return;
@@ -513,6 +525,91 @@
       timerId = null;
     }
   });
+
+  function syncSoundButtonUI() {
+    const fx = window.soundFX;
+    const btnSound = document.getElementById('btn-sound');
+    const slider = document.getElementById('sound-slider');
+    if (!fx) return;
+    const active = fx.enabled && fx.volume > 0;
+    if (btnSound) {
+      const onIcon = btnSound.querySelector('.icon-sound-on');
+      const offIcon = btnSound.querySelector('.icon-sound-off');
+      if (onIcon) onIcon.classList.toggle('hidden', !active);
+      if (offIcon) offIcon.classList.toggle('hidden', active);
+    }
+    if (slider) {
+      const pct = fx.enabled ? Math.round(fx.volume * 100) : 0;
+      slider.value = String(pct);
+      slider.style.setProperty('--vol', `${pct}%`);
+    }
+  }
+
+  function initGamePageMusic() {
+    if (document.getElementById('cart-player')) return;
+    const card = document.querySelector('.overlay-card[data-top3-key]');
+    if (!card) return;
+    const trackId = GAME_KEY_TO_TRACK[card.dataset.top3Key];
+    if (!trackId) return;
+
+    bgmLevel = 0.2;
+    if (bgmBus && window.soundFX && window.soundFX.ctx) {
+      bgmBus.gain.setTargetAtTime(bgmLevel, window.soundFX.ctx.currentTime, 0.02);
+    }
+    setTrackById(trackId, false);
+
+    let gameBgmEnabled = true;
+    try {
+      const saved = localStorage.getItem(GAME_BGM_KEY);
+      if (saved !== null) gameBgmEnabled = saved === '1';
+    } catch (_) {
+      // Ignore storage errors
+    }
+
+    const btnMusic = document.getElementById('btn-music');
+    function updateMusicBtn() {
+      if (!btnMusic) return;
+      const on = gameBgmEnabled;
+      btnMusic.classList.toggle('is-on', on);
+      btnMusic.classList.toggle('is-off', !on);
+      btnMusic.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnMusic.title = on ? 'Music: ON (Click to Mute)' : 'Music: OFF (Click to Play)';
+      const onIcon = btnMusic.querySelector('.icon-music-on');
+      const offIcon = btnMusic.querySelector('.icon-music-off');
+      if (onIcon) onIcon.classList.toggle('hidden', !on);
+      if (offIcon) offIcon.classList.toggle('hidden', on);
+    }
+
+    updateMusicBtn();
+
+    if (btnMusic) {
+      btnMusic.addEventListener('click', () => {
+        gameBgmEnabled = !gameBgmEnabled;
+        try {
+          localStorage.setItem(GAME_BGM_KEY, gameBgmEnabled ? '1' : '0');
+        } catch (_) {
+          // Ignore storage errors
+        }
+        if (gameBgmEnabled) {
+          startLoop();
+          syncSoundButtonUI();
+        } else {
+          pause();
+        }
+        updateMusicBtn();
+      });
+    }
+
+    if (gameBgmEnabled) {
+      tryAutoPlay();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initGamePageMusic);
+  } else {
+    initGamePageMusic();
+  }
 
   window.HubMusic = {
     tracks: TRACKS,

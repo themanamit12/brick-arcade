@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../shared/arcade.css?v=6" />
+  <link rel="stylesheet" href="../../shared/arcade.css?v=7" />
   <style>
     :root {
       --accent: #fbbf24;
@@ -61,6 +61,19 @@
           </svg>
           <span>PAD</span>
         </div>
+        <button id="btn-music" class="icon-btn music-toggle-btn is-on" type="button" aria-label="Toggle Game Music" aria-pressed="true" title="Music: ON (Click to Mute)">
+          <svg class="icon-music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+          </svg>
+          <svg class="icon-music-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+            <line x1="2" y1="2" x2="22" y2="22"></line>
+          </svg>
+        </button>
         <div class="sound-control" title="Sound Volume">
           <button id="btn-sound" class="icon-btn icon-btn-ghost" type="button" aria-label="Toggle Sound" title="Mute / Unmute">
             <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -233,6 +246,7 @@
   <script src="../../shared/cloud-config.js?v=2"></script>
   <script src="../../shared/cloud.js?v=6"></script>
   <script src="../../audio.js?v=2"></script>
+  <script src="../../hub-music.js?v=5"></script>
   <script src="../../shared/arcade.js"></script>
   <script src="breaker.js"></script>
 </body>

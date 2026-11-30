@@ -234,6 +234,17 @@ html, body {
   transform: scale(0.92);
 }
 
+.music-toggle-btn.is-on {
+  border-color: var(--border-glow);
+  color: var(--accent);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+}
+
+.music-toggle-btn.is-off {
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
 .sound-control {
   display: inline-flex;
   align-items: center;
