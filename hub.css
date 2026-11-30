@@ -278,22 +278,40 @@ html, body.hub-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  padding: 6px 12px 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tile-glow), rgba(15, 23, 42, 0.78));
+  border: 1px solid var(--tile-accent);
+  box-shadow: 0 0 14px var(--tile-glow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: var(--tile-accent);
+  color: #f8fafc;
   white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.2s ease, transform 0.14s ease;
 }
 
 .tile-play svg {
-  width: 15px;
-  height: 15px;
-  transition: transform 0.18s ease;
+  width: 14px;
+  height: 14px;
+  color: var(--tile-accent);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.game-tile:hover .tile-play,
+.game-tile:focus-visible .tile-play,
+.game-tile.is-selected .tile-play {
+  background: var(--tile-accent);
+  color: #070b14;
+  box-shadow: 0 0 22px var(--tile-glow);
 }
 
 .game-tile:hover .tile-play svg,
+.game-tile:focus-visible .tile-play svg,
 .game-tile.is-selected .tile-play svg {
+  color: #070b14;
   transform: translateX(3px);
 }
 
