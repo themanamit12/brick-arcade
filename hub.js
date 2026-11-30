@@ -93,6 +93,7 @@
   const hofSubtitle = document.getElementById('hof-subtitle');
   const hofCtaBtn = document.getElementById('hof-cta-btn');
   const hofStatus = document.getElementById('hof-status');
+  const hofTop3 = document.getElementById('hof-top3');
   const hofList = document.getElementById('hof-list');
 
   let authMode = 'signin';
@@ -451,6 +452,86 @@
     top3Strip.classList.remove('hidden');
   }
 
+  const HOF_TIERS = [
+    { label: 'GRAND CHAMPION', medal: '1ST' },
+    { label: 'SILVER RIVAL', medal: '2ND' },
+    { label: 'BRONZE CONTENDER', medal: '3RD' }
+  ];
+
+  function buildHofSpotlightCard(row, idx, topScore, me) {
+    const rankNum = idx + 1;
+    const isMe = Boolean(me && row.userId === me.id);
+    const tier = HOF_TIERS[idx] || HOF_TIERS[2];
+    const pct = topScore > 0 ? Math.max(8, Math.min(100, Math.round((row.score / topScore) * 100))) : 100;
+
+    const card = document.createElement('div');
+    card.className = `hof-top-card rank-${rankNum}` + (isMe ? ' is-me' : '');
+
+    const mainRow = document.createElement('div');
+    mainRow.className = 'hof-card-main';
+
+    const left = document.createElement('div');
+    left.className = 'hof-card-left';
+
+    const medal = document.createElement('span');
+    medal.className = 'hof-card-medal';
+    if (rankNum === 1) {
+      const crown = document.createElement('span');
+      crown.className = 'hof-card-crown';
+      crown.setAttribute('aria-hidden', 'true');
+      crown.innerHTML = '<svg viewBox="0 0 24 18" fill="currentColor"><path d="M2 15L4 4l5 5 3-7 3 7 5-5 2 11H2z"/></svg>';
+      medal.appendChild(crown);
+    }
+    const medalText = document.createElement('span');
+    medalText.textContent = `#${rankNum}`;
+    medal.appendChild(medalText);
+
+    const avatar = createAvatarEl(row.name, row.avatarUrl);
+    const meta = document.createElement('div');
+    meta.className = 'hof-card-meta';
+
+    const nameRow = document.createElement('div');
+    nameRow.className = 'hof-card-name-row';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'hof-card-name';
+    nameEl.textContent = row.name;
+    nameRow.appendChild(nameEl);
+    if (isMe) {
+      const you = document.createElement('span');
+      you.className = 'lb-you-pill';
+      you.textContent = 'YOU';
+      nameRow.appendChild(you);
+    }
+
+    const tierEl = document.createElement('span');
+    tierEl.className = 'hof-card-tier';
+    tierEl.textContent = tier.label;
+    meta.append(nameRow, tierEl);
+    left.append(medal, avatar, meta);
+
+    const scoreRow = document.createElement('div');
+    scoreRow.className = 'hof-card-score-row';
+    const scoreVal = document.createElement('strong');
+    scoreVal.className = 'hof-card-score';
+    scoreVal.textContent = row.score.toLocaleString();
+    const ptsLabel = document.createElement('span');
+    ptsLabel.className = 'hof-card-pts';
+    ptsLabel.textContent = 'PTS';
+    scoreRow.append(scoreVal, ptsLabel);
+
+    mainRow.append(left, scoreRow);
+
+    const barTrack = document.createElement('div');
+    barTrack.className = 'hof-card-bar-track';
+    const barFill = document.createElement('div');
+    barFill.className = 'hof-card-bar-fill';
+    barFill.style.width = `${pct}%`;
+    barTrack.appendChild(barFill);
+
+    card.append(mainRow, barTrack);
+    return card;
+  }
+
   async function loadHallOfFame(scope = activeHofScope) {
     activeHofScope = scope;
     document.querySelectorAll('[data-hof-scope]').forEach((b) => {
@@ -474,8 +555,11 @@
         renderTop3Strip(rows, user);
       }
 
+      if (hofTop3) hofTop3.innerHTML = '';
       hofList.innerHTML = '';
       if (!rows.length) {
+        if (hofTop3) hofTop3.classList.add('hidden');
+        hofList.classList.add('hidden');
         showAuthMsg(hofStatus, 'No scores yet for this cartridge. Be the first to claim #1!');
         if (hofSubtitle) {
           hofSubtitle.textContent = 'Set a new high score and claim the #1 crown.';
@@ -484,9 +568,23 @@
       }
 
       hofStatus.classList.add('hidden');
-      rows.slice(0, 10).forEach((row, i) => {
-        hofList.appendChild(buildLeaderboardRow(row, i, user));
-      });
+      const topScore = rows[0].score;
+      if (hofTop3) {
+        rows.slice(0, 3).forEach((row, i) => {
+          hofTop3.appendChild(buildHofSpotlightCard(row, i, topScore, user));
+        });
+        hofTop3.classList.remove('hidden');
+      }
+
+      const restRows = rows.slice(3, 10);
+      if (restRows.length) {
+        restRows.forEach((row, i) => {
+          hofList.appendChild(buildLeaderboardRow(row, i + 3, user));
+        });
+        hofList.classList.remove('hidden');
+      } else {
+        hofList.classList.add('hidden');
+      }
 
       if (hofSubtitle) {
         if (!user) {
