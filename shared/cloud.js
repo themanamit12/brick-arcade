@@ -358,25 +358,17 @@
     let inflight = false;
     let lastFetchAt = 0;
 
-    function renderBox() {
-      const isPaused = badgeEl && badgeEl.textContent.trim().toUpperCase() === 'PAUSED';
-      if (!cachedRows.length) {
-        box.classList.add('hidden');
-        return;
-      }
-
-      const limit = isPaused ? 10 : 3;
-      box.innerHTML = '';
+    function renderPauseTop10(rows, me) {
+      box.classList.remove('is-podium');
       const head = document.createElement('div');
       head.className = 'ov-top3-head';
-      head.textContent = isPaused ? 'HALL OF FAME · TOP 10' : 'TOP 3 PLAYERS';
+      head.textContent = 'HALL OF FAME · TOP 10';
       box.appendChild(head);
 
       const list = document.createElement('ul');
-      list.className = 'ov-top3-list' + (isPaused ? ' is-top10' : '');
-      const me = currentUser;
+      list.className = 'ov-top3-list is-top10';
 
-      cachedRows.slice(0, limit).forEach((row, idx) => {
+      rows.slice(0, 10).forEach((row, idx) => {
         const isMe = Boolean(me && row.userId === me.id);
         const li = document.createElement('li');
         li.className = `ov-top3-row rank-${idx + 1}` + (isMe ? ' is-me' : '');
@@ -405,6 +397,77 @@
       });
 
       box.appendChild(list);
+    }
+
+    function renderReadyPodium(rows, me) {
+      box.classList.add('is-podium');
+      const head = document.createElement('div');
+      head.className = 'ov-top3-head';
+      head.textContent = 'TOP 3 CHAMPIONS';
+      box.appendChild(head);
+
+      const topRows = rows.slice(0, 3);
+      const podiumOrder = topRows.length >= 3 ? [1, 0, 2] : (topRows.length === 2 ? [1, 0] : [0]);
+
+      const podium = document.createElement('div');
+      podium.className = 'ov-podium';
+
+      podiumOrder.forEach((idx) => {
+        const row = topRows[idx];
+        if (!row) return;
+        const rankNum = idx + 1;
+        const isMe = Boolean(me && row.userId === me.id);
+
+        const col = document.createElement('div');
+        col.className = `ov-pod-col rank-${rankNum}` + (isMe ? ' is-me' : '');
+
+        const avatarWrap = document.createElement('div');
+        avatarWrap.className = 'ov-pod-avatar-wrap';
+        if (rankNum === 1) {
+          const crown = document.createElement('span');
+          crown.className = 'ov-pod-crown';
+          crown.setAttribute('aria-hidden', 'true');
+          crown.innerHTML = '<svg viewBox="0 0 24 18" fill="currentColor"><path d="M2 15L4 4l5 5 3-7 3 7 5-5 2 11H2z"/></svg>';
+          avatarWrap.appendChild(crown);
+        }
+        const av = makeOverlayAvatar(row.name, row.avatarUrl);
+        av.classList.add('ov-pod-avatar');
+        avatarWrap.appendChild(av);
+
+        const nm = document.createElement('span');
+        nm.className = 'ov-pod-name';
+        nm.textContent = row.name;
+
+        const step = document.createElement('div');
+        step.className = 'ov-pod-step';
+        const rk = document.createElement('span');
+        rk.className = 'ov-pod-rank';
+        rk.textContent = `#${rankNum}`;
+        const sc = document.createElement('span');
+        sc.className = 'ov-pod-score';
+        sc.textContent = row.score.toLocaleString();
+        step.append(rk, sc);
+
+        col.append(avatarWrap, nm, step);
+        podium.appendChild(col);
+      });
+
+      box.appendChild(podium);
+    }
+
+    function renderBox() {
+      const isPaused = badgeEl && badgeEl.textContent.trim().toUpperCase() === 'PAUSED';
+      if (!cachedRows.length) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.innerHTML = '';
+      if (isPaused) {
+        renderPauseTop10(cachedRows, currentUser);
+      } else {
+        renderReadyPodium(cachedRows, currentUser);
+      }
       box.classList.remove('hidden');
     }
 
